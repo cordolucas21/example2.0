@@ -420,6 +420,22 @@
                       <span class="led-color-swatch" style="background:rgb(0, 0, 255);" aria-hidden="true"></span>
                       <span class="label">Blue</span>
                     </button>
+                    <button
+                      type="button"
+                      class="led-color-button"
+                      data-color-name="No Lights"
+                      data-red="0"
+                      data-green="0"
+                      data-blue="0"
+                      aria-pressed="false"
+                    >
+                      <span
+                        class="led-color-swatch"
+                        style="background:linear-gradient(135deg, rgba(8, 20, 38, 0.95), rgba(2, 6, 12, 1));"
+                        aria-hidden="true"
+                      ></span>
+                      <span class="label">No Lights</span>
+                    </button>
                   </div>
                 </div>
                 <div class="led-controls">
@@ -608,6 +624,10 @@
 
       function formatStatus(prefix, state) {
         if (!state) return "Choose a lighting color";
+        const normalizedLabel = state.label ? state.label.trim().toLowerCase() : "";
+        if (normalizedLabel === "no lights" || normalizedLabel === "off") {
+          return `${prefix} · No Lights (Off)`;
+        }
         return `${prefix} · ${state.label} (RGB(${state.red}, ${state.green}, ${state.blue}))`;
       }
 
@@ -623,13 +643,25 @@
 
         ledStatus.textContent = formatStatus(prefix, state);
         const previewLabelPrefix = prefix || "Selected";
+        const normalizedLabel = state.label ? state.label.trim().toLowerCase() : "";
+        const isLightsOff =
+          normalizedLabel === "no lights" ||
+          normalizedLabel === "off" ||
+          (state.red === 0 && state.green === 0 && state.blue === 0);
         const previewColor = `rgb(${state.red}, ${state.green}, ${state.blue})`;
-        ledPreview.style.background = previewColor;
+        ledPreview.style.background = isLightsOff
+          ? "radial-gradient(circle at 30% 30%, rgba(32, 54, 86, 0.4), rgba(2, 6, 12, 0.95))"
+          : previewColor;
         ledPreview.setAttribute(
           "aria-label",
-          `${previewLabelPrefix} LED color preview: ${state.label} ${previewColor}`
+          isLightsOff
+            ? `${previewLabelPrefix} LED color preview: No Lights`
+            : `${previewLabelPrefix} LED color preview: ${state.label} ${previewColor}`
         );
-        ledPreview.setAttribute("title", `${state.label} ${previewColor}`);
+        ledPreview.setAttribute(
+          "title",
+          isLightsOff ? "No Lights" : `${state.label} ${previewColor}`
+        );
       }
 
       function highlightButton(button) {
@@ -656,7 +688,13 @@
           ledApplied.textContent = "Last synced · Waiting for selection";
           return;
         }
-        ledApplied.textContent = `Last synced · ${lastSyncedColor.label} (RGB(${lastSyncedColor.red}, ${lastSyncedColor.green}, ${lastSyncedColor.blue}))`;
+        const { label, red, green, blue } = lastSyncedColor;
+        const normalizedLabel = label ? label.trim().toLowerCase() : "";
+        if (normalizedLabel === "no lights" || normalizedLabel === "off") {
+          ledApplied.textContent = "Last synced · No Lights (Off)";
+          return;
+        }
+        ledApplied.textContent = `Last synced · ${label} (RGB(${red}, ${green}, ${blue}))`;
       }
 
       async function sendLedColor(red, green, blue, state) {
@@ -674,9 +712,15 @@
           }
           const rgbText = `RGB(${red}, ${green}, ${blue})`;
           const label = state?.label;
-          const successMessage = label
-            ? `Side LEDs set to ${label} (${rgbText})`
-            : `Side LEDs set to ${rgbText}`;
+          const normalizedLabel = label ? label.trim().toLowerCase() : "";
+          let successMessage;
+          if (normalizedLabel === "no lights" || normalizedLabel === "off") {
+            successMessage = "Side LEDs turned off";
+          } else if (label) {
+            successMessage = `Side LEDs set to ${label} (${rgbText})`;
+          } else {
+            successMessage = `Side LEDs set to ${rgbText}`;
+          }
           showToast(successMessage);
           return true;
         } catch (error) {
