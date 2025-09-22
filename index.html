@@ -8,15 +8,41 @@
       :root { font-family: "Segoe UI","Helvetica Neue",Arial,sans-serif; color:#0a2540; background-color:#e7f1ff; }
       html, body { height:100%; }
       body {
-        margin:0; padding:0; width:100vw; height:100vh; display:grid; place-items:center;
-        background:linear-gradient(135deg,#b9dcff,#e7f1ff 58%,#f5f9ff); overflow:hidden;
+        margin:0;
+        padding:0;
+        min-height:100vh;
+        width:100%;
+        display:flex;
+        background:linear-gradient(135deg,#b9dcff,#e7f1ff 58%,#f5f9ff);
+        overflow:hidden;
       }
-      .display-wrapper { width:100vw; height:100vh; display:grid; place-items:center; }
+      .display-wrapper {
+        position:relative;
+        flex:1 1 auto;
+        width:100%;
+        height:100vh;
+        padding:clamp(16px,2.6vw,44px);
+        box-sizing:border-box;
+        display:flex;
+        flex-direction:column;
+        overflow:hidden;
+      }
       .display-frame {
-        width:1280px; height:720px; background:rgba(255,255,255,0.9); border-radius:32px;
-        box-shadow:0 26px 52px rgba(11,49,93,0.18); padding:42px 58px; box-sizing:border-box;
-        display:grid; grid-template-columns:2fr 1fr; grid-template-rows:auto 1fr auto; gap:24px; position:relative; overflow:hidden;
-        transform-origin:center center; transition:transform 0.2s ease-out;
+        flex:1 1 auto;
+        width:100%;
+        height:100%;
+        background:rgba(255,255,255,0.9);
+        border-radius:32px;
+        box-shadow:0 26px 52px rgba(11,49,93,0.18);
+        padding:clamp(28px,3.5vw,52px) clamp(32px,4.2vw,60px);
+        box-sizing:border-box;
+        display:grid;
+        grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);
+        grid-template-rows:auto minmax(0,1fr) auto;
+        gap:24px;
+        position:relative;
+        overflow:hidden;
+        min-height:0;
       }
       .frame-overlay { position:absolute; inset:0; pointer-events:none;
         background: radial-gradient(circle at top right, rgba(27,134,255,0.28), transparent 55%),
@@ -39,16 +65,17 @@
 
       .patient-card {
         grid-row:2 / 4; background:linear-gradient(145deg, rgba(233,246,255,0.98), rgba(214,237,255,0.92));
-        border-radius:28px; padding:38px; box-shadow:0 22px 42px rgba(16,52,99,0.18);
-        display:flex; flex-direction:column; gap:32px; position:relative; overflow:hidden;
+        border-radius:28px; padding:30px; box-shadow:0 22px 42px rgba(16,52,99,0.18);
+        display:flex; flex-direction:column; gap:26px; position:relative; overflow:hidden;
+        min-height:0;
       }
       .patient-card::after { content:""; position:absolute; inset:0;
         background:radial-gradient(circle at bottom right, rgba(59,130,246,0.18), transparent 58%);
         pointer-events:none;
       }
       .patient-info h2 { margin:0; font-size:20px; text-transform:uppercase; letter-spacing:0.22em; color:#287ac7; }
-      .patient-info .name { font-size:56px; margin:10px 0 0 0; letter-spacing:0.02em; }
-      .room-number { font-size:26px; font-weight:600; color:#1f70c1; }
+      .patient-info .name { font-size:48px; margin:10px 0 0 0; letter-spacing:0.02em; }
+      .room-number { font-size:22px; font-weight:600; color:#1f70c1; }
 
       .care-team { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:24px; }
       .care-card { padding:22px 26px; border-radius:20px; background:rgba(255,255,255,0.85);
@@ -70,19 +97,81 @@
       .care-card h3 { margin:0; font-size:24px; letter-spacing:0.16em; text-transform:uppercase; color:#215f9f; }
       .care-card p { margin:6px 0 0 0; font-size:16px; color:#3e5873; }
 
-      .vitals { background:rgba(30,136,229,0.12); border-radius:24px; padding:30px;
-        display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:18px; }
+      .vitals { background:rgba(30,136,229,0.12); border-radius:24px; padding:24px;
+        display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:16px; }
       .vital-item { text-align:center; }
       .vital-label { text-transform:uppercase; font-size:13px; color:#1d7ff0; letter-spacing:0.22em; margin-bottom:6px; }
-      .vital-value { font-size:32px; font-weight:700; }
+      .vital-value { font-size:30px; font-weight:700; }
 
-      .right-panel { display:grid; grid-template-rows:repeat(4, min-content); gap:20px; }
+      .care-highlights { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:16px; }
+      .highlight-card { background:rgba(255,255,255,0.82); border-radius:18px; padding:16px 18px; border:1px solid rgba(37,118,197,0.12);
+        box-shadow:0 14px 24px rgba(16,52,99,0.12); display:flex; flex-direction:column; gap:8px; }
+      .highlight-title { font-size:16px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:#215f9f; }
+      .highlight-detail { font-size:15px; color:#0f355d; }
+      .highlight-tag { font-size:12px; letter-spacing:0.14em; text-transform:uppercase; background:rgba(31,112,193,0.16);
+        color:#1f70c1; border-radius:999px; padding:6px 12px; align-self:flex-start; }
+
+      .right-panel { display:flex; flex-direction:column; gap:20px; min-height:0; height:100%; overflow:hidden; }
+      .right-panel > * { flex:0 0 auto; min-height:0; }
       .care-actions { background:rgba(232,244,255,0.95); border-radius:26px; padding:26px;
         box-shadow:0 18px 32px rgba(16,61,119,0.16); border:1px solid rgba(37,118,197,0.18);
         display:flex; flex-direction:column; gap:18px;
       }
       .care-actions h3 { margin:0; font-size:22px; letter-spacing:0.14em; text-transform:uppercase; color:#215f9f; }
       .action-buttons { display:flex; flex-direction:column; gap:16px; }
+
+      .comfort-card,
+      .schedule-card,
+      .notice-board {
+        background:rgba(232,244,255,0.95);
+        border-radius:26px;
+        padding:24px 26px;
+        box-shadow:0 18px 32px rgba(16,61,119,0.16);
+        border:1px solid rgba(37,118,197,0.18);
+        display:flex;
+        flex-direction:column;
+        gap:18px;
+      }
+      .comfort-card h3,
+      .schedule-card h3,
+      .notice-board h3 {
+        margin:0;
+        font-size:20px;
+        letter-spacing:0.14em;
+        text-transform:uppercase;
+        color:#215f9f;
+      }
+      .comfort-card { gap:16px; }
+      .comfort-header { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+      .comfort-updated { font-size:12px; letter-spacing:0.12em; color:#4a6b8f; text-transform:uppercase; }
+      .comfort-grid { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:16px; }
+      .comfort-item { padding:18px; border-radius:20px; background:rgba(255,255,255,0.78); box-shadow:0 12px 22px rgba(23,78,138,0.12); border:1px solid rgba(37,118,197,0.12); display:flex; flex-direction:column; gap:6px; }
+      .comfort-value { font-size:28px; font-weight:700; color:#0f355d; }
+      .comfort-value span { font-size:16px; margin-left:2px; }
+      .comfort-label { font-size:13px; letter-spacing:0.18em; text-transform:uppercase; color:#1d7ff0; }
+      .comfort-meta { font-size:13px; color:#3e5873; }
+
+      .schedule-card { flex:1 1 0; }
+      .schedule-list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:14px; overflow:auto; }
+      .schedule-item { display:flex; gap:16px; padding:16px 18px; border-radius:18px; background:rgba(255,255,255,0.82); border:1px solid rgba(37,118,197,0.14); box-shadow:0 12px 22px rgba(23,78,138,0.12); }
+      .schedule-time { font-size:18px; font-weight:700; color:#1f70c1; min-width:70px; letter-spacing:0.08em; }
+      .schedule-details { display:flex; flex-direction:column; gap:4px; }
+      .schedule-title { font-size:16px; font-weight:600; color:#0f355d; }
+      .schedule-note { font-size:14px; color:#3e5873; }
+
+      .notice-board { flex:1 1 0; }
+      .notice-items { display:flex; flex-direction:column; gap:14px; overflow:auto; }
+      .notice-card { padding:18px 20px; border-radius:18px; background:rgba(255,255,255,0.82); border:1px solid rgba(37,118,197,0.14); box-shadow:0 12px 22px rgba(23,78,138,0.12); display:flex; flex-direction:column; gap:6px; }
+      .notice-title { font-size:16px; font-weight:600; color:#0f355d; }
+      .notice-meta { font-size:12px; letter-spacing:0.12em; text-transform:uppercase; color:#1d7ff0; }
+      .notice-text { font-size:14px; color:#3e5873; }
+
+      .right-panel > .schedule-card,
+      .right-panel > .notice-board { flex:1 1 0; }
+      .schedule-list::-webkit-scrollbar,
+      .notice-items::-webkit-scrollbar { width:8px; }
+      .schedule-list::-webkit-scrollbar-thumb,
+      .notice-items::-webkit-scrollbar-thumb { background:rgba(31,112,193,0.35); border-radius:999px; }
 
       .action-button {
         border:none; border-radius:20px; padding:18px 22px; display:flex; align-items:center; justify-content:space-between; gap:18px;
@@ -98,10 +187,86 @@
 
       .action-button.call { background:linear-gradient(140deg,#1d7ff0,#4fd1ff 70%,#9fe8ff); }
       .action-button.led  { background:linear-gradient(140deg,#1c3faa,#516bff 70%,#7ea2ff); }
+      .action-button.led { align-items:flex-start; flex-wrap:wrap; gap:24px; }
+      .action-button.led .text { flex:1 1 260px; }
+      .action-button.led .action-status { margin-top:6px; }
+      .led-color-buttons {
+        display:grid;
+        grid-template-columns:repeat(auto-fit, minmax(140px, 1fr));
+        gap:12px;
+        margin-top:16px;
+      }
+      .led-color-button {
+        display:flex;
+        align-items:center;
+        gap:12px;
+        border:none;
+        border-radius:16px;
+        padding:12px 16px;
+        background:rgba(255,255,255,0.16);
+        color:white;
+        font-family:inherit;
+        font-size:14px;
+        letter-spacing:0.08em;
+        text-transform:uppercase;
+        cursor:pointer;
+        box-shadow:0 12px 24px rgba(17,70,129,0.16);
+        transition:transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease;
+      }
+      .led-color-button .label { font-weight:700; }
+      .led-color-button .led-color-swatch {
+        width:32px;
+        height:32px;
+        border-radius:10px;
+        border:2px solid rgba(255,255,255,0.65);
+        flex-shrink:0;
+        box-shadow:inset 0 4px 8px rgba(255,255,255,0.35), 0 8px 16px rgba(11,49,93,0.24);
+        position:relative;
+      }
+      .led-color-button:hover:not(:disabled) { transform:translateY(-1px); }
+      .led-color-button:focus-visible {
+        outline:3px solid rgba(148,197,255,0.95);
+        outline-offset:3px;
+      }
+      .led-color-button:disabled {
+        opacity:0.6;
+        cursor:not-allowed;
+        transform:none;
+      }
+      .led-color-button.is-selected {
+        background:linear-gradient(140deg,#52a7ff,#9be7ff);
+        color:#0a2540;
+        box-shadow:0 16px 28px rgba(17,70,129,0.2);
+      }
+      .led-color-button.is-selected .led-color-swatch {
+        border-color:rgba(10,37,64,0.35);
+      }
+      .led-controls {
+        display:flex;
+        flex-direction:column;
+        align-items:flex-end;
+        gap:18px;
+      }
+      .color-preview {
+        width:70px;
+        height:70px;
+        border-radius:20px;
+        border:2px solid rgba(255,255,255,0.6);
+        box-shadow:inset 0 4px 8px rgba(255,255,255,0.3), 0 10px 20px rgba(11,49,93,0.28);
+        background:rgba(255,255,255,0.25);
+        position:relative;
+        transition:background 0.2s ease, box-shadow 0.2s ease;
+      }
+      .led-applied { font-size:12px; letter-spacing:0.12em; text-transform:uppercase; opacity:0.85; text-align:right; }
 
-      .led-toggle { display:flex; align-items:center; gap:10px; background:rgba(255,255,255,0.22);
-        padding:6px 12px; border-radius:999px; font-size:13px; letter-spacing:0.14em; text-transform:uppercase; font-weight:600; }
-      .led-toggle .dot { width:10px; height:10px; border-radius:50%; background:#9be7ff; box-shadow:0 0 8px rgba(155,231,255,0.7); }
+      @media (max-width: 900px) {
+        .action-button.led { flex-direction:column; align-items:stretch; }
+        .led-controls { align-items:flex-start; }
+        .led-color-buttons { grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); }
+        .led-applied { text-align:left; }
+        .care-highlights { grid-template-columns:1fr; }
+        .comfort-grid { grid-template-columns:1fr; }
+      }
 
       .logo-tile { position:relative; border-radius:26px; padding:26px; color:white; overflow:hidden; box-shadow:0 18px 32px rgba(15,61,119,0.16); }
       .logo-tile .title { margin:12px 0 0 0; font-size:20px; text-transform:uppercase; letter-spacing:0.14em; }
@@ -124,14 +289,6 @@
         background:rgba(30,136,229,0.12); color:#1f70c1; font-weight:600; letter-spacing:0.12em;
       }
       footer .badge .dot { width:10px; height:10px; border-radius:50%; background:#2dd4ff; box-shadow:0 0 0 4px rgba(45,212,255,0.35); }
-
-      /* LED scene palette */
-      .scene-bar { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
-      .scene-btn {
-        border:none; border-radius:999px; padding:10px 14px; font-weight:700; letter-spacing:0.06em; cursor:pointer;
-        background:rgba(255,255,255,0.85); color:#0a2540; box-shadow:0 6px 14px rgba(16,61,119,0.12);
-      }
-      .scene-btn.active { outline:3px solid rgba(255,255,255,0.7); box-shadow:0 0 0 3px rgba(30,136,229,0.35), 0 6px 14px rgba(16,61,119,0.12); }
 
       /* Telemed overlay (fake camera call) */
       .telemed-overlay { position:fixed; inset:0; background:rgba(3,18,33,0.88); display:none; align-items:center; justify-content:center; z-index:9999; }
@@ -204,6 +361,29 @@
               <div class="vital-value">Cardiac</div>
             </div>
           </div>
+
+          <div class="care-highlights" aria-label="Care plan highlights">
+            <article class="highlight-card">
+              <div class="highlight-title">Mobility Plan</div>
+              <div class="highlight-detail">Assist ×2 with gait belt and rolling walker.</div>
+              <div class="highlight-tag">Fall risk</div>
+            </article>
+            <article class="highlight-card">
+              <div class="highlight-title">Respiratory Support</div>
+              <div class="highlight-detail">Incentive spirometer 10 breaths/hr while awake.</div>
+              <div class="highlight-tag">Pulmonary</div>
+            </article>
+            <article class="highlight-card">
+              <div class="highlight-title">Pain Goal</div>
+              <div class="highlight-detail">Maintain pain ≤ 3 with scheduled acetaminophen.</div>
+              <div class="highlight-tag">Comfort</div>
+            </article>
+            <article class="highlight-card">
+              <div class="highlight-title">Discharge Prep</div>
+              <div class="highlight-detail">Teach heart-healthy meal planning with family at 17:00.</div>
+              <div class="highlight-tag">Education</div>
+            </article>
+          </div>
         </section>
 
         <div class="right-panel">
@@ -221,25 +401,139 @@
                 </div>
               </button>
 
-              <!-- LED Lighting button + scenes -->
+              <!-- LED Lighting controls -->
               <div class="action-button led" id="ledPanel" role="group" aria-label="Adjust Qbic side LED lighting">
                 <div class="action-icon" aria-hidden="true">💡</div>
                 <div class="text">
                   <div class="action-title">LED Lighting</div>
-                  <div class="action-status" id="ledStatus">Qbic side LEDs · Ocean Calm scene</div>
-                  <div class="scene-bar" aria-label="LED scenes">
-                    <button class="scene-btn" data-scene="ocean_calm" data-rgb="30,140,255">Ocean Calm</button>
-                    <button class="scene-btn" data-scene="on" data-rgb="255,40,40">Red Alert</button>
-                    <button class="scene-btn" data-scene="on" data-rgb="40,200,80">Green Ready</button>
-                    <button class="scene-btn" data-scene="on" data-rgb="255,200,40">Yellow Caution</button>
-                    <button class="scene-btn" data-scene="off" data-rgb="">Off</button>
+                  <div class="action-status" id="ledStatus">Choose a lighting color</div>
+                  <div class="led-color-buttons" role="group" aria-label="Select a color preset for the Qbic side LEDs">
+                    <button type="button" class="led-color-button" data-color-name="Green" data-red="0" data-green="255" data-blue="0" aria-pressed="false">
+                      <span class="led-color-swatch" style="background:rgb(0, 255, 0);" aria-hidden="true"></span>
+                      <span class="label">Green</span>
+                    </button>
+                    <button type="button" class="led-color-button" data-color-name="Red" data-red="255" data-green="0" data-blue="0" aria-pressed="false">
+                      <span class="led-color-swatch" style="background:rgb(255, 0, 0);" aria-hidden="true"></span>
+                      <span class="label">Red</span>
+                    </button>
+                    <button type="button" class="led-color-button" data-color-name="Blue" data-red="0" data-green="0" data-blue="255" data-default="true" aria-pressed="false">
+                      <span class="led-color-swatch" style="background:rgb(0, 0, 255);" aria-hidden="true"></span>
+                      <span class="label">Blue</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="led-color-button"
+                      data-color-name="No Lights"
+                      data-red="0"
+                      data-green="0"
+                      data-blue="0"
+                      aria-pressed="false"
+                    >
+                      <span
+                        class="led-color-swatch"
+                        style="background:linear-gradient(135deg, rgba(8, 20, 38, 0.95), rgba(2, 6, 12, 1));"
+                        aria-hidden="true"
+                      ></span>
+                      <span class="label">No Lights</span>
+                    </button>
                   </div>
                 </div>
-                <div class="led-toggle" id="ledToggle">
-                  <span class="dot" aria-hidden="true"></span>
-                  <span id="ledToggleText">On</span>
+                <div class="led-controls">
+                  <div class="color-preview" id="ledPreview" role="img" aria-label="Selected LED color preview"></div>
+                  <div class="led-applied" id="ledApplied" aria-live="polite">Last synced · Waiting for selection</div>
                 </div>
               </div>
+            </div>
+          </section>
+
+          <section class="comfort-card" aria-label="Room comfort overview">
+            <div class="comfort-header">
+              <h3>Room Comfort</h3>
+              <span class="comfort-updated">Updated 5 minutes ago</span>
+            </div>
+            <div class="comfort-grid">
+              <div class="comfort-item">
+                <div class="comfort-label">Temperature</div>
+                <div class="comfort-value">72<span>°F</span></div>
+                <div class="comfort-meta">Set point 70° · Auto climate</div>
+              </div>
+              <div class="comfort-item">
+                <div class="comfort-label">Humidity</div>
+                <div class="comfort-value">42<span>%</span></div>
+                <div class="comfort-meta">Optimal for respiratory therapy</div>
+              </div>
+              <div class="comfort-item">
+                <div class="comfort-label">Lighting</div>
+                <div class="comfort-value">40<span>%</span></div>
+                <div class="comfort-meta">Circadian mode · Warm evening</div>
+              </div>
+              <div class="comfort-item">
+                <div class="comfort-label">Shades</div>
+                <div class="comfort-value">Open</div>
+                <div class="comfort-meta">North window · Diffused daylight</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="schedule-card" aria-label="Today's care schedule">
+            <h3>Today's Schedule</h3>
+            <div class="schedule-list" role="list">
+              <div class="schedule-item" role="listitem">
+                <div class="schedule-time">07:30</div>
+                <div class="schedule-details">
+                  <div class="schedule-title">Vitals &amp; Labs</div>
+                  <div class="schedule-note">RN Chen will collect morning vitals and draw routine labs.</div>
+                </div>
+              </div>
+              <div class="schedule-item" role="listitem">
+                <div class="schedule-time">09:15</div>
+                <div class="schedule-details">
+                  <div class="schedule-title">Cardiology Rounds</div>
+                  <div class="schedule-note">Dr. Patel will review overnight telemetry trends and adjust meds.</div>
+                </div>
+              </div>
+              <div class="schedule-item" role="listitem">
+                <div class="schedule-time">12:00</div>
+                <div class="schedule-details">
+                  <div class="schedule-title">Nutrition Consult</div>
+                  <div class="schedule-note">Discuss cardiac diet updates and hydration goals.</div>
+                </div>
+              </div>
+              <div class="schedule-item" role="listitem">
+                <div class="schedule-time">14:30</div>
+                <div class="schedule-details">
+                  <div class="schedule-title">Physical Therapy</div>
+                  <div class="schedule-note">Mobility exercises · Assisted hallway walk and stair practice.</div>
+                </div>
+              </div>
+              <div class="schedule-item" role="listitem">
+                <div class="schedule-time">18:00</div>
+                <div class="schedule-details">
+                  <div class="schedule-title">Family Visit</div>
+                  <div class="schedule-note">Cordova family arriving · Please ensure telehealth tablet available.</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="notice-board" aria-label="Care team messages">
+            <h3>Care Messages</h3>
+            <div class="notice-items" role="list">
+              <article class="notice-card" role="listitem">
+                <div class="notice-meta">overnight nurse report</div>
+                <div class="notice-title">Restful evening</div>
+                <div class="notice-text">Patient slept well with no shortness of breath. Continue incentive spirometry hourly while awake.</div>
+              </article>
+              <article class="notice-card" role="listitem">
+                <div class="notice-meta">medication reminder</div>
+                <div class="notice-title">Next dose 08:00</div>
+                <div class="notice-text">Metoprolol 25 mg scheduled · Verify heart rate &gt; 60 bpm before administration.</div>
+              </article>
+              <article class="notice-card" role="listitem">
+                <div class="notice-meta">patient preference</div>
+                <div class="notice-title">Quiet hours honored</div>
+                <div class="notice-text">Dim hallway lights after 21:00 and minimize overnight interruptions when clinically appropriate.</div>
+              </article>
             </div>
           </section>
 
@@ -289,8 +583,7 @@
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <script>
-      // ====== CLOCK & SCALING ======
-      const BASE_WIDTH = 1280, BASE_HEIGHT = 720;
+      // ====== CLOCK ======
       function updateClock() {
         const now = new Date();
         const timeFormatter = new Intl.DateTimeFormat("en-US",{hour:"2-digit",minute:"2-digit"});
@@ -300,107 +593,184 @@
       }
       updateClock(); setInterval(updateClock, 30_000);
 
-      function scaleDisplay() {
-        const frame = document.getElementById("frame");
-        const scale = Math.min(window.innerWidth/BASE_WIDTH, window.innerHeight/BASE_HEIGHT);
-        frame.style.transform = `scale(${scale})`;
-      }
-      scaleDisplay();
-      window.addEventListener("resize", scaleDisplay);
-      window.addEventListener("orientationchange", scaleDisplay);
+      // ====== LED CONTROLS ======
+      const LED_API_ENDPOINT = "http://127.0.0.1:8080/v1/led/side_led";
 
-      // ====== LED API HELPER (as provided) ======
-      function led(type, rgb = []) {
-        const [red, green, blue] = rgb;
-        const xhr = new XMLHttpRequest();
-        xhr.open('POST', `http://localhost:8080/v1/led/${type}`, true);
-        xhr.setRequestHeader('content-type', 'application/json; charset=utf-8');
-        xhr.onload = () => {
-          if (xhr.status >= 200 && xhr.status < 300) {
-            showToast(`LED: ${type.toUpperCase()} ${rgb.length ? `(${red},${green},${blue})` : ''}`);
-          } else {
-            showToast(`LED error ${xhr.status}: ${xhr.responseText || 'request failed'}`);
-          }
-        };
-        xhr.onerror = () => showToast('LED request failed (is the service running?)');
-        xhr.send(JSON.stringify({ red, green, blue }));
+      const ledStatus = document.getElementById("ledStatus");
+      const ledApplied = document.getElementById("ledApplied");
+      const ledPreview = document.getElementById("ledPreview");
+      const ledColorButtons = Array.from(document.querySelectorAll(".led-color-button"));
+
+      const ledControlsReady = [ledStatus, ledApplied, ledPreview].every(Boolean) && ledColorButtons.length > 0;
+
+      let selectedButton = null;
+      let lastSyncedColor = null;
+      let ledRequestInFlight = false;
+
+      function clampChannel(value) {
+        const number = Number.parseInt(value, 10);
+        if (Number.isNaN(number)) return 0;
+        return Math.max(0, Math.min(255, number));
       }
 
-      // Convenience wrappers
-      function setSolid([r,g,b]) { led('on', [r,g,b]); }
-      function setOff() { led('off'); }
-      async function setOceanCalm() {
-        // Try scene endpoint first; if your service doesn't implement it, fall back to a solid ocean blue.
+      function getStateFromButton(button) {
+        if (!button) return null;
+        const red = clampChannel(button.dataset.red);
+        const green = clampChannel(button.dataset.green);
+        const blue = clampChannel(button.dataset.blue);
+        const label = (button.dataset.colorName || button.textContent || "").trim() || "Preset";
+        return { red, green, blue, label };
+      }
+
+      function formatStatus(prefix, state) {
+        if (!state) return "Choose a lighting color";
+        const normalizedLabel = state.label ? state.label.trim().toLowerCase() : "";
+        if (normalizedLabel === "no lights" || normalizedLabel === "off") {
+          return `${prefix} · No Lights (Off)`;
+        }
+        return `${prefix} · ${state.label} (RGB(${state.red}, ${state.green}, ${state.blue}))`;
+      }
+
+      function applyColorStateToPreview(state, prefix = "Selected") {
+        if (!ledControlsReady) return;
+        if (!state) {
+          ledStatus.textContent = "Choose a lighting color";
+          ledPreview.style.background = "";
+          ledPreview.setAttribute("aria-label", "Selected LED color preview");
+          ledPreview.removeAttribute("title");
+          return;
+        }
+
+        ledStatus.textContent = formatStatus(prefix, state);
+        const previewLabelPrefix = prefix || "Selected";
+        const normalizedLabel = state.label ? state.label.trim().toLowerCase() : "";
+        const isLightsOff =
+          normalizedLabel === "no lights" ||
+          normalizedLabel === "off" ||
+          (state.red === 0 && state.green === 0 && state.blue === 0);
+        const previewColor = `rgb(${state.red}, ${state.green}, ${state.blue})`;
+        ledPreview.style.background = isLightsOff
+          ? "radial-gradient(circle at 30% 30%, rgba(32, 54, 86, 0.4), rgba(2, 6, 12, 0.95))"
+          : previewColor;
+        ledPreview.setAttribute(
+          "aria-label",
+          isLightsOff
+            ? `${previewLabelPrefix} LED color preview: No Lights`
+            : `${previewLabelPrefix} LED color preview: ${state.label} ${previewColor}`
+        );
+        ledPreview.setAttribute(
+          "title",
+          isLightsOff ? "No Lights" : `${state.label} ${previewColor}`
+        );
+      }
+
+      function highlightButton(button) {
+        if (selectedButton) {
+          selectedButton.classList.remove("is-selected");
+          selectedButton.setAttribute("aria-pressed", "false");
+        }
+        selectedButton = button;
+        if (selectedButton) {
+          selectedButton.classList.add("is-selected");
+          selectedButton.setAttribute("aria-pressed", "true");
+        }
+      }
+
+      function setButtonsDisabled(disabled) {
+        ledColorButtons.forEach((button) => {
+          button.disabled = disabled;
+        });
+      }
+
+      function updateAppliedStatus() {
+        if (!ledControlsReady) return;
+        if (!lastSyncedColor) {
+          ledApplied.textContent = "Last synced · Waiting for selection";
+          return;
+        }
+        const { label, red, green, blue } = lastSyncedColor;
+        const normalizedLabel = label ? label.trim().toLowerCase() : "";
+        if (normalizedLabel === "no lights" || normalizedLabel === "off") {
+          ledApplied.textContent = "Last synced · No Lights (Off)";
+          return;
+        }
+        ledApplied.textContent = `Last synced · ${label} (RGB(${red}, ${green}, ${blue}))`;
+      }
+
+      async function sendLedColor(red, green, blue, state) {
+        if (!ledControlsReady) return false;
+        const payload = { red: String(red), green: String(green), blue: String(blue) };
         try {
-          led('ocean_calm'); // scene path, no RGB needed
-        } catch {
-          setSolid([30,140,255]);
+          const response = await fetch(LED_API_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(errorText || `HTTP ${response.status}`);
+          }
+          const rgbText = `RGB(${red}, ${green}, ${blue})`;
+          const label = state?.label;
+          const normalizedLabel = label ? label.trim().toLowerCase() : "";
+          let successMessage;
+          if (normalizedLabel === "no lights" || normalizedLabel === "off") {
+            successMessage = "Side LEDs turned off";
+          } else if (label) {
+            successMessage = `Side LEDs set to ${label} (${rgbText})`;
+          } else {
+            successMessage = `Side LEDs set to ${rgbText}`;
+          }
+          showToast(successMessage);
+          return true;
+        } catch (error) {
+          console.error("LED request failed", error);
+          showToast(`LED request failed: ${error.message}`);
+          return false;
         }
       }
 
-      // ====== LED UI WIRING ======
-      const ledPanel = document.getElementById('ledPanel');
-      const ledToggle = document.getElementById('ledToggle');
-      const ledToggleText = document.getElementById('ledToggleText');
-      const ledStatus = document.getElementById('ledStatus');
-      const sceneButtons = [...document.querySelectorAll('.scene-btn')];
+      async function handleColorSelection(button) {
+        if (!ledControlsReady || !button || ledRequestInFlight) return;
+        const state = getStateFromButton(button);
+        if (!state) return;
 
-      let ledOn = true;
-      let currentRGB = [30,140,255];   // default Ocean Calm color
-      let currentLabel = 'Ocean Calm';
+        highlightButton(button);
+        applyColorStateToPreview(state, "Syncing");
 
-      function selectScene(btn) {
-        sceneButtons.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        const scene = btn.dataset.scene;
-        const rgbStr = btn.dataset.rgb || '';
-        if (scene === 'off') {
-          setOff();
-          ledOn = false;
-          currentLabel = 'Off';
-          ledToggleText.textContent = 'Off';
-          ledStatus.textContent = 'Qbic side LEDs · Off';
-          return;
-        }
-        // any "on" scene with RGB
-        if (scene === 'ocean_calm') {
-          setOceanCalm();
-          currentRGB = [30,140,255];
-          currentLabel = 'Ocean Calm';
-          ledOn = true;
-          ledToggleText.textContent = 'On';
-          ledStatus.textContent = 'Qbic side LEDs · Ocean Calm scene';
-          return;
-        }
-        if (rgbStr) {
-          currentRGB = rgbStr.split(',').map(n => parseInt(n,10));
-          setSolid(currentRGB);
-          currentLabel = btn.textContent.trim();
-          ledOn = true;
-          ledToggleText.textContent = 'On';
-          ledStatus.textContent = `Qbic side LEDs · ${currentLabel}`;
-        }
-      }
+        ledRequestInFlight = true;
+        setButtonsDisabled(true);
+        const ok = await sendLedColor(state.red, state.green, state.blue, state);
+        ledRequestInFlight = false;
+        setButtonsDisabled(false);
 
-      sceneButtons.forEach(btn => {
-        btn.addEventListener('click', () => selectScene(btn));
-      });
-
-      // Toggle on/off without changing the selected color
-      ledToggle.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (ledOn) {
-          setOff();
-          ledOn = false;
-          ledToggleText.textContent = 'Off';
-          ledStatus.textContent = 'Qbic side LEDs · Off';
+        if (ok) {
+          lastSyncedColor = state;
+          applyColorStateToPreview(state, "Active");
+          updateAppliedStatus();
         } else {
-          setSolid(currentRGB);
-          ledOn = true;
-          ledToggleText.textContent = 'On';
-          ledStatus.textContent = `Qbic side LEDs · ${currentLabel}`;
+          applyColorStateToPreview(state, "Selected");
         }
-      });
+      }
+
+      if (ledControlsReady) {
+        ledColorButtons.forEach((button) => {
+          button.setAttribute("aria-pressed", "false");
+          button.addEventListener("click", () => handleColorSelection(button));
+        });
+
+        const defaultButton =
+          ledColorButtons.find((button) => button.dataset.default === "true") || ledColorButtons[0];
+        if (defaultButton) {
+          const defaultState = getStateFromButton(defaultButton);
+          highlightButton(defaultButton);
+          applyColorStateToPreview(defaultState, "Selected");
+        } else {
+          applyColorStateToPreview(null);
+        }
+
+        updateAppliedStatus();
+      }
 
       // ====== Telemed "Call Doctor" (fake call using local camera) ======
       const overlay = document.getElementById("telemed");
@@ -463,11 +833,6 @@
         toastTimer = setTimeout(() => toast.style.display = 'none', 2500);
       }
 
-      // Initial LED scene selection
-      (function initLED() {
-        const defaultBtn = document.querySelector('.scene-btn[data-scene="ocean_calm"]');
-        if (defaultBtn) selectScene(defaultBtn);
-      })();
     </script>
   </body>
 </html>
