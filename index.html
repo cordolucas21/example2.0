@@ -10,27 +10,34 @@
       body {
         margin:0;
         padding:0;
-        width:100vw;
-        height:100vh;
-        display:flex;
-        align-items:center;
-        justify-content:center;
+        min-height:100vh;
+        width:100%;
         background:linear-gradient(135deg,#b9dcff,#e7f1ff 58%,#f5f9ff);
-        overflow:hidden;
+        overflow:auto;
       }
       .display-wrapper {
         position:relative;
         width:100%;
-        height:100%;
+        min-height:100vh;
         padding:clamp(12px,3vw,48px);
         box-sizing:border-box;
+        display:flex;
+        flex-direction:column;
       }
       .display-frame {
-        width:1280px; height:720px; background:rgba(255,255,255,0.9); border-radius:32px;
-        box-shadow:0 26px 52px rgba(11,49,93,0.18); padding:42px 58px; box-sizing:border-box;
-        display:grid; grid-template-columns:2fr 1fr; grid-template-rows:auto 1fr auto; gap:24px; position:absolute; overflow:hidden;
-        top:50%; left:50%; transform-origin:center center; --frame-scale:1;
-        transform:translate(-50%,-50%) scale(var(--frame-scale)); transition:transform 0.2s ease-out;
+        flex:1 1 auto;
+        width:100%;
+        background:rgba(255,255,255,0.9);
+        border-radius:32px;
+        box-shadow:0 26px 52px rgba(11,49,93,0.18);
+        padding:42px 58px;
+        box-sizing:border-box;
+        display:grid;
+        grid-template-columns:2fr 1fr;
+        grid-template-rows:auto 1fr auto;
+        gap:24px;
+        position:relative;
+        overflow:hidden;
       }
       .frame-overlay { position:absolute; inset:0; pointer-events:none;
         background: radial-gradient(circle at top right, rgba(27,134,255,0.28), transparent 55%),
@@ -115,29 +122,110 @@
       .action-button.led { align-items:flex-start; flex-wrap:wrap; gap:24px; }
       .action-button.led .text { flex:1 1 260px; }
       .action-button.led .action-status { margin-top:6px; }
-      .rgb-controls { display:grid; gap:12px; margin-top:14px; }
-      .rgb-slider { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:12px; }
-      .rgb-slider span { font-size:14px; letter-spacing:0.18em; text-transform:uppercase; font-weight:700; }
-      .rgb-slider input[type="range"] { width:100%; accent-color:#9be7ff; }
-      .rgb-slider output { min-width:3ch; text-align:right; font-variant-numeric:tabular-nums; font-weight:600; }
-      .led-controls { display:flex; flex-direction:column; align-items:flex-end; gap:10px; }
-      .color-preview { width:70px; height:70px; border-radius:20px; border:2px solid rgba(255,255,255,0.6);
+      .led-color-buttons {
+        display:grid;
+        grid-template-columns:repeat(auto-fit, minmax(140px, 1fr));
+        gap:12px;
+        margin-top:16px;
+      }
+      .led-color-button {
+        display:flex;
+        align-items:center;
+        gap:12px;
+        border:none;
+        border-radius:16px;
+        padding:12px 16px;
+        background:rgba(255,255,255,0.16);
+        color:white;
+        font-family:inherit;
+        font-size:14px;
+        letter-spacing:0.08em;
+        text-transform:uppercase;
+        cursor:pointer;
+        box-shadow:0 12px 24px rgba(17,70,129,0.16);
+        transition:transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease;
+      }
+      .led-color-button .label { font-weight:700; }
+      .led-color-button .led-color-swatch {
+        width:32px;
+        height:32px;
+        border-radius:10px;
+        border:2px solid rgba(255,255,255,0.65);
+        flex-shrink:0;
+        box-shadow:inset 0 4px 8px rgba(255,255,255,0.35), 0 8px 16px rgba(11,49,93,0.24);
+        position:relative;
+      }
+      .led-color-button.no-light .led-color-swatch {
+        background:rgba(255,255,255,0.14);
+      }
+      .led-color-button.no-light .led-color-swatch::after {
+        content:"";
+        position:absolute;
+        top:6px;
+        bottom:6px;
+        left:50%;
+        width:3px;
+        background:rgba(10,37,64,0.75);
+        transform:translateX(-50%) rotate(45deg);
+        border-radius:999px;
+        opacity:0.85;
+      }
+      .led-color-button:hover:not(:disabled) { transform:translateY(-1px); }
+      .led-color-button:focus-visible {
+        outline:3px solid rgba(148,197,255,0.95);
+        outline-offset:3px;
+      }
+      .led-color-button:disabled {
+        opacity:0.6;
+        cursor:not-allowed;
+        transform:none;
+      }
+      .led-color-button.is-selected {
+        background:linear-gradient(140deg,#52a7ff,#9be7ff);
+        color:#0a2540;
+        box-shadow:0 16px 28px rgba(17,70,129,0.2);
+      }
+      .led-color-button.is-selected .led-color-swatch {
+        border-color:rgba(10,37,64,0.35);
+      }
+      .led-controls {
+        display:flex;
+        flex-direction:column;
+        align-items:flex-end;
+        gap:18px;
+      }
+      .color-preview {
+        width:70px;
+        height:70px;
+        border-radius:20px;
+        border:2px solid rgba(255,255,255,0.6);
         box-shadow:inset 0 4px 8px rgba(255,255,255,0.3), 0 10px 20px rgba(11,49,93,0.28);
         background:rgba(255,255,255,0.25);
+        position:relative;
+        transition:background 0.2s ease, box-shadow 0.2s ease;
       }
-      .led-control-button { border:none; border-radius:999px; padding:10px 18px; font-size:14px; font-weight:700; letter-spacing:0.08em;
-        text-transform:uppercase; cursor:pointer; box-shadow:0 12px 24px rgba(17,70,129,0.18); transition:transform 0.2s ease;
-        background:rgba(255,255,255,0.22); color:white;
+      .color-preview.is-off {
+        background:rgba(255,255,255,0.18);
+        box-shadow:inset 0 3px 6px rgba(255,255,255,0.25), 0 8px 18px rgba(11,49,93,0.18);
       }
-      .led-control-button:hover:not(:disabled) { transform:translateY(-1px); }
-      .led-control-button:disabled { opacity:0.6; cursor:not-allowed; transform:none; }
-      .led-control-button.primary { background:linear-gradient(140deg,#52a7ff,#9be7ff); color:#0a2540; }
-      .led-control-button.secondary { background:rgba(255,255,255,0.16); }
+      .color-preview.is-off::after {
+        content:"";
+        position:absolute;
+        width:4px;
+        height:82%;
+        top:50%;
+        left:50%;
+        background:rgba(10,37,64,0.7);
+        transform:translate(-50%, -50%) rotate(45deg);
+        border-radius:999px;
+        opacity:0.85;
+      }
       .led-applied { font-size:12px; letter-spacing:0.12em; text-transform:uppercase; opacity:0.85; text-align:right; }
 
       @media (max-width: 900px) {
         .action-button.led { flex-direction:column; align-items:stretch; }
         .led-controls { align-items:flex-start; }
+        .led-color-buttons { grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); }
         .led-applied { text-align:left; }
       }
 
@@ -256,29 +344,36 @@
                 <div class="action-icon" aria-hidden="true">💡</div>
                 <div class="text">
                   <div class="action-title">LED Lighting</div>
-                  <div class="action-status" id="ledStatus">Preview · RGB(30, 140, 255)</div>
-                  <div class="rgb-controls" aria-label="Select LED color using RGB sliders">
-                    <label class="rgb-slider" for="ledRed">
-                      <span>R</span>
-                      <input type="range" min="0" max="255" value="30" id="ledRed" name="ledRed" />
-                      <output id="ledRedValue" for="ledRed">30</output>
-                    </label>
-                    <label class="rgb-slider" for="ledGreen">
-                      <span>G</span>
-                      <input type="range" min="0" max="255" value="140" id="ledGreen" name="ledGreen" />
-                      <output id="ledGreenValue" for="ledGreen">140</output>
-                    </label>
-                    <label class="rgb-slider" for="ledBlue">
-                      <span>B</span>
-                      <input type="range" min="0" max="255" value="255" id="ledBlue" name="ledBlue" />
-                      <output id="ledBlueValue" for="ledBlue">255</output>
-                    </label>
+                  <div class="action-status" id="ledStatus">Select a color preset</div>
+                  <div class="led-color-buttons" role="group" aria-label="Select a color preset for the Qbic side LEDs">
+                    <button type="button" class="led-color-button" data-color-name="Green" data-red="0" data-green="200" data-blue="90" aria-pressed="false">
+                      <span class="led-color-swatch" style="background:rgb(0, 200, 90);" aria-hidden="true"></span>
+                      <span class="label">Green</span>
+                    </button>
+                    <button type="button" class="led-color-button" data-color-name="Yellow" data-red="255" data-green="204" data-blue="0" aria-pressed="false">
+                      <span class="led-color-swatch" style="background:rgb(255, 204, 0);" aria-hidden="true"></span>
+                      <span class="label">Yellow</span>
+                    </button>
+                    <button type="button" class="led-color-button" data-color-name="Red" data-red="230" data-green="70" data-blue="70" aria-pressed="false">
+                      <span class="led-color-swatch" style="background:rgb(230, 70, 70);" aria-hidden="true"></span>
+                      <span class="label">Red</span>
+                    </button>
+                    <button type="button" class="led-color-button" data-color-name="Blue" data-red="30" data-green="140" data-blue="255" data-default="true" aria-pressed="false">
+                      <span class="led-color-swatch" style="background:rgb(30, 140, 255);" aria-hidden="true"></span>
+                      <span class="label">Blue</span>
+                    </button>
+                    <button type="button" class="led-color-button" data-color-name="White" data-red="255" data-green="255" data-blue="255" aria-pressed="false">
+                      <span class="led-color-swatch" style="background:linear-gradient(135deg,#ffffff,#f0f4ff);" aria-hidden="true"></span>
+                      <span class="label">White</span>
+                    </button>
+                    <button type="button" class="led-color-button no-light" data-color-name="No Lights" data-red="0" data-green="0" data-blue="0" aria-pressed="false">
+                      <span class="led-color-swatch" aria-hidden="true"></span>
+                      <span class="label">No Lights</span>
+                    </button>
                   </div>
                 </div>
                 <div class="led-controls">
                   <div class="color-preview" id="ledPreview" role="img" aria-label="Selected LED color preview"></div>
-                  <button type="button" class="led-control-button primary" id="applyLedBtn">Apply Color</button>
-                  <button type="button" class="led-control-button secondary" id="turnOffLedBtn">Turn Off</button>
                   <div class="led-applied" id="ledApplied" aria-live="polite">Last synced · Not yet sent</div>
                 </div>
               </div>
@@ -331,8 +426,7 @@
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <script>
-      // ====== CLOCK & SCALING ======
-      const BASE_WIDTH = 1280, BASE_HEIGHT = 720;
+      // ====== CLOCK ======
       function updateClock() {
         const now = new Date();
         const timeFormatter = new Intl.DateTimeFormat("en-US",{hour:"2-digit",minute:"2-digit"});
@@ -342,52 +436,19 @@
       }
       updateClock(); setInterval(updateClock, 30_000);
 
-      function scaleDisplay() {
-        const frame = document.getElementById("frame");
-        if (!frame) return;
-        const wrapper = document.querySelector(".display-wrapper");
-        const availableWidth = wrapper ? wrapper.clientWidth : window.innerWidth;
-        const availableHeight = wrapper ? wrapper.clientHeight : window.innerHeight;
-        const rawScale = Math.min(availableWidth / BASE_WIDTH, availableHeight / BASE_HEIGHT);
-        const safeScale = rawScale > 0 ? rawScale : 0.1;
-        const clampedScale = Math.min(safeScale, 1);
-        frame.style.setProperty("--frame-scale", clampedScale.toFixed(4));
-      }
-      scaleDisplay();
-      window.addEventListener("resize", scaleDisplay);
-      window.addEventListener("orientationchange", scaleDisplay);
-
       // ====== LED CONTROLS ======
       const LED_API_ENDPOINT = "http://127.0.0.1:8080/v1/led/side_led";
 
       const ledStatus = document.getElementById("ledStatus");
       const ledApplied = document.getElementById("ledApplied");
       const ledPreview = document.getElementById("ledPreview");
-      const applyLedBtn = document.getElementById("applyLedBtn");
-      const turnOffLedBtn = document.getElementById("turnOffLedBtn");
-      const redSlider = document.getElementById("ledRed");
-      const greenSlider = document.getElementById("ledGreen");
-      const blueSlider = document.getElementById("ledBlue");
-      const redValue = document.getElementById("ledRedValue");
-      const greenValue = document.getElementById("ledGreenValue");
-      const blueValue = document.getElementById("ledBlueValue");
+      const ledColorButtons = Array.from(document.querySelectorAll(".led-color-button"));
 
-      const ledControlsReady = [
-        ledStatus,
-        ledApplied,
-        ledPreview,
-        applyLedBtn,
-        turnOffLedBtn,
-        redSlider,
-        greenSlider,
-        blueSlider,
-        redValue,
-        greenValue,
-        blueValue,
-      ].every(Boolean);
+      const ledControlsReady = [ledStatus, ledApplied, ledPreview].every(Boolean) && ledColorButtons.length > 0;
 
-      const LED_DEFAULT = { red: 30, green: 140, blue: 255 };
+      let selectedButton = null;
       let lastSyncedColor = null;
+      let ledRequestInFlight = false;
 
       function clampChannel(value) {
         const number = Number.parseInt(value, 10);
@@ -395,25 +456,69 @@
         return Math.max(0, Math.min(255, number));
       }
 
-      function getCurrentLedColor() {
-        return {
-          red: clampChannel(redSlider.value),
-          green: clampChannel(greenSlider.value),
-          blue: clampChannel(blueSlider.value),
-        };
+      function getStateFromButton(button) {
+        if (!button) return null;
+        const red = clampChannel(button.dataset.red);
+        const green = clampChannel(button.dataset.green);
+        const blue = clampChannel(button.dataset.blue);
+        const label = (button.dataset.colorName || button.textContent || "").trim() || "Preset";
+        const isOff = red === 0 && green === 0 && blue === 0;
+        return { red, green, blue, label, isOff };
       }
 
-      function updateLedPreview() {
+      function formatStatus(prefix, state) {
+        if (!state) return "Select a color preset";
+        return state.isOff
+          ? `${prefix} · No Lights`
+          : `${prefix} · ${state.label} (RGB(${state.red}, ${state.green}, ${state.blue}))`;
+      }
+
+      function applyColorStateToPreview(state, prefix = "Selected") {
         if (!ledControlsReady) return;
-        const { red, green, blue } = getCurrentLedColor();
-        const previewColor = `rgb(${red}, ${green}, ${blue})`;
-        redValue.textContent = red;
-        greenValue.textContent = green;
-        blueValue.textContent = blue;
-        ledStatus.textContent = `Preview · RGB(${red}, ${green}, ${blue})`;
-        ledPreview.style.background = previewColor;
-        ledPreview.setAttribute("aria-label", `Selected LED color preview: RGB(${red}, ${green}, ${blue})`);
-        ledPreview.setAttribute("title", `RGB(${red}, ${green}, ${blue})`);
+        if (!state) {
+          ledStatus.textContent = "Select a color preset";
+          ledPreview.classList.remove("is-off");
+          ledPreview.style.background = "";
+          ledPreview.setAttribute("aria-label", "Selected LED color preview");
+          ledPreview.removeAttribute("title");
+          return;
+        }
+
+        ledStatus.textContent = formatStatus(prefix, state);
+        const previewLabelPrefix = prefix || "Selected";
+        if (state.isOff) {
+          ledPreview.classList.add("is-off");
+          ledPreview.style.background = "";
+          ledPreview.setAttribute("aria-label", `${previewLabelPrefix} LED color preview: No Lights`);
+          ledPreview.setAttribute("title", "No Lights");
+        } else {
+          ledPreview.classList.remove("is-off");
+          const previewColor = `rgb(${state.red}, ${state.green}, ${state.blue})`;
+          ledPreview.style.background = previewColor;
+          ledPreview.setAttribute(
+            "aria-label",
+            `${previewLabelPrefix} LED color preview: ${state.label} ${previewColor}`
+          );
+          ledPreview.setAttribute("title", `${state.label} ${previewColor}`);
+        }
+      }
+
+      function highlightButton(button) {
+        if (selectedButton) {
+          selectedButton.classList.remove("is-selected");
+          selectedButton.setAttribute("aria-pressed", "false");
+        }
+        selectedButton = button;
+        if (selectedButton) {
+          selectedButton.classList.add("is-selected");
+          selectedButton.setAttribute("aria-pressed", "true");
+        }
+      }
+
+      function setButtonsDisabled(disabled) {
+        ledColorButtons.forEach((button) => {
+          button.disabled = disabled;
+        });
       }
 
       function updateAppliedStatus() {
@@ -422,20 +527,15 @@
           ledApplied.textContent = "Last synced · Not yet sent";
           return;
         }
-        const { red, green, blue } = lastSyncedColor;
-        const isOff = red === 0 && green === 0 && blue === 0;
-        ledApplied.textContent = isOff ? "Last synced · Off" : `Last synced · RGB(${red}, ${green}, ${blue})`;
+        ledApplied.textContent = lastSyncedColor.isOff
+          ? "Last synced · No Lights"
+          : `Last synced · ${lastSyncedColor.label} (RGB(${lastSyncedColor.red}, ${lastSyncedColor.green}, ${lastSyncedColor.blue}))`;
       }
 
-      function setLedButtonsDisabled(disabled) {
-        applyLedBtn.disabled = disabled;
-        turnOffLedBtn.disabled = disabled;
-      }
-
-      async function sendLedColor(red, green, blue) {
+      async function sendLedColor(red, green, blue, state) {
         if (!ledControlsReady) return false;
         const payload = { red: String(red), green: String(green), blue: String(blue) };
-        const isOff = red === 0 && green === 0 && blue === 0;
+        const isOff = state?.isOff ?? (red === 0 && green === 0 && blue === 0);
         try {
           const response = await fetch(LED_API_ENDPOINT, {
             method: "POST",
@@ -446,7 +546,14 @@
             const errorText = await response.text();
             throw new Error(errorText || `HTTP ${response.status}`);
           }
-          showToast(isOff ? "Side LEDs turned off" : `Side LEDs set to RGB(${red}, ${green}, ${blue})`);
+          const rgbText = `RGB(${red}, ${green}, ${blue})`;
+          const label = state?.label;
+          const successMessage = isOff
+            ? "Side LEDs turned off"
+            : label
+              ? `Side LEDs set to ${label} (${rgbText})`
+              : `Side LEDs set to ${rgbText}`;
+          showToast(successMessage);
           return true;
         } catch (error) {
           console.error("LED request failed", error);
@@ -455,37 +562,46 @@
         }
       }
 
+      async function handleColorSelection(button) {
+        if (!ledControlsReady || !button || ledRequestInFlight) return;
+        const state = getStateFromButton(button);
+        if (!state) return;
+
+        highlightButton(button);
+        applyColorStateToPreview(state, "Syncing");
+
+        ledRequestInFlight = true;
+        setButtonsDisabled(true);
+        const ok = await sendLedColor(state.red, state.green, state.blue, state);
+        ledRequestInFlight = false;
+        setButtonsDisabled(false);
+
+        if (ok) {
+          lastSyncedColor = state;
+          applyColorStateToPreview(state, "Active");
+          updateAppliedStatus();
+        } else {
+          applyColorStateToPreview(state, "Selected");
+        }
+      }
+
       if (ledControlsReady) {
-        redSlider.value = LED_DEFAULT.red;
-        greenSlider.value = LED_DEFAULT.green;
-        blueSlider.value = LED_DEFAULT.blue;
-        updateLedPreview();
+        ledColorButtons.forEach((button) => {
+          button.setAttribute("aria-pressed", "false");
+          button.addEventListener("click", () => handleColorSelection(button));
+        });
+
+        const defaultButton =
+          ledColorButtons.find((button) => button.dataset.default === "true") || ledColorButtons[0];
+        if (defaultButton) {
+          const defaultState = getStateFromButton(defaultButton);
+          highlightButton(defaultButton);
+          applyColorStateToPreview(defaultState, "Selected");
+        } else {
+          applyColorStateToPreview(null);
+        }
+
         updateAppliedStatus();
-
-        [redSlider, greenSlider, blueSlider].forEach((input) => {
-          input.addEventListener("input", updateLedPreview);
-        });
-
-        applyLedBtn.addEventListener("click", async () => {
-          const { red, green, blue } = getCurrentLedColor();
-          setLedButtonsDisabled(true);
-          const ok = await sendLedColor(red, green, blue);
-          setLedButtonsDisabled(false);
-          if (ok) {
-            lastSyncedColor = { red, green, blue };
-            updateAppliedStatus();
-          }
-        });
-
-        turnOffLedBtn.addEventListener("click", async () => {
-          setLedButtonsDisabled(true);
-          const ok = await sendLedColor(0, 0, 0);
-          setLedButtonsDisabled(false);
-          if (ok) {
-            lastSyncedColor = { red: 0, green: 0, blue: 0 };
-            updateAppliedStatus();
-          }
-        });
       }
 
       // ====== Telemed "Call Doctor" (fake call using local camera) ======
