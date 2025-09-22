@@ -1,0 +1,41 @@
+#log,
+#app {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+#app {
+  background: #000;
+}
+#log {
+  font-size: 2vmin;
+  z-index: 10;
+}
+#log p {
+  margin: 0;
+  line-height: 1.5em;
+  text-shadow: 0 1px #000, 1px 0 #000, 0 -1px #000, -1px 0 #000,
+    1px 1px #000, -1px -1px #000, 1px -1px #000, -1px 1px #000;
+}
+#log .log { color: #fff; }
+#log .warn { color: #fc0; }
+#log .info { color: #0cf; }
+#log .error { color: #f00; }
+#app >[data-type="image"] {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-position: center;
+  opacity: 0;
+  z-index: 0;
+}
+#app >[data-type="image"].show {
+  opacity: 1;
+  z-index: 1;
+}

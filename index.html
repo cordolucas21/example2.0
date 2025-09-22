@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Patient Room Door Display</title>
+    <style>
+      :root { font-family: "Segoe UI","Helvetica Neue",Arial,sans-serif; color:#0a2540; background-color:#e7f1ff; }
+      html, body { height:100%; }
+      body {
+        margin:0; padding:0; width:100vw; height:100vh; display:grid; place-items:center;
+        background:linear-gradient(135deg,#b9dcff,#e7f1ff 58%,#f5f9ff); overflow:hidden;
+      }
+      .display-wrapper { width:100vw; height:100vh; display:grid; place-items:center; }
+      .display-frame {
+        width:1280px; height:720px; background:rgba(255,255,255,0.9); border-radius:32px;
+        box-shadow:0 26px 52px rgba(11,49,93,0.18); padding:42px 58px; box-sizing:border-box;
+        display:grid; grid-template-columns:2fr 1fr; grid-template-rows:auto 1fr auto; gap:24px; position:relative; overflow:hidden;
+        transform-origin:center center; transition:transform 0.2s ease-out;
+      }
+      .frame-overlay { position:absolute; inset:0; pointer-events:none;
+        background: radial-gradient(circle at top right, rgba(27,134,255,0.28), transparent 55%),
+                    radial-gradient(circle at bottom left, rgba(14,165,233,0.22), transparent 60%);
+      }
+      header { grid-column:1 / -1; display:flex; align-items:center; justify-content:space-between; }
+      .brand { display:flex; align-items:center; gap:16px; }
+      .brand-logo { width:78px; height:78px; border-radius:22px;
+        background:linear-gradient(140deg,#1f7dd8,#65b2ff); display:grid; place-items:center; position:relative;
+        box-shadow:inset 0 8px 18px rgba(255,255,255,0.45), 0 10px 18px rgba(15,76,129,0.25);
+      }
+      .brand-logo::before,.brand-logo::after { content:""; position:absolute; background:white; border-radius:8px; }
+      .brand-logo::before { width:46px; height:12px; }
+      .brand-logo::after  { width:12px; height:46px; }
+      .brand-text h1 { margin:0; font-size:34px; letter-spacing:0.08em; }
+      .brand-text span { display:block; font-size:15px; letter-spacing:0.28em; text-transform:uppercase; color:#1f70c1; font-weight:700; }
+      .date-time { text-align:right; }
+      .date-time .clock { font-size:38px; font-weight:700; }
+      .date-time .date { font-size:18px; letter-spacing:0.1em; text-transform:uppercase; color:#4a6b8f; }
+
+      .patient-card {
+        grid-row:2 / 4; background:linear-gradient(145deg, rgba(233,246,255,0.98), rgba(214,237,255,0.92));
+        border-radius:28px; padding:38px; box-shadow:0 22px 42px rgba(16,52,99,0.18);
+        display:flex; flex-direction:column; gap:32px; position:relative; overflow:hidden;
+      }
+      .patient-card::after { content:""; position:absolute; inset:0;
+        background:radial-gradient(circle at bottom right, rgba(59,130,246,0.18), transparent 58%);
+        pointer-events:none;
+      }
+      .patient-info h2 { margin:0; font-size:20px; text-transform:uppercase; letter-spacing:0.22em; color:#287ac7; }
+      .patient-info .name { font-size:56px; margin:10px 0 0 0; letter-spacing:0.02em; }
+      .room-number { font-size:26px; font-weight:600; color:#1f70c1; }
+
+      .care-team { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:24px; }
+      .care-card { padding:22px 26px; border-radius:20px; background:rgba(255,255,255,0.85);
+        border:1px solid rgba(37,118,197,0.15); display:flex; align-items:center; gap:22px;
+        position:relative; box-shadow:0 18px 28px rgba(23,78,138,0.12);
+      }
+      .care-card::before { content:""; width:54px; height:54px; border-radius:16px; background:linear-gradient(140deg,#1d7ff0,#5ad7ff);
+        display:grid; place-items:center; flex-shrink:0; box-shadow:inset 0 4px 10px rgba(255,255,255,0.5);
+      }
+      .care-card.contact::after,.care-card.droplet::after { content:""; position:absolute; left:34px; width:20px; height:20px; top:50%; transform:translateY(-50%); }
+      .care-card.contact::after { border-radius:50%; box-shadow:0 0 0 4px rgba(231,242,255,0.75);
+        background:radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9), rgba(35,131,221,0.95));
+      }
+      .care-card.droplet::after {
+        width:16px; height:22px; background:radial-gradient(circle at 35% 30%, rgba(255,255,255,0.9), rgba(79,209,255,0.95));
+        border-radius:50% 50% 50% 50% / 65% 65% 35% 35%; transform:translateY(-50%) rotate(18deg);
+        box-shadow:0 0 0 4px rgba(231,242,255,0.75);
+      }
+      .care-card h3 { margin:0; font-size:24px; letter-spacing:0.16em; text-transform:uppercase; color:#215f9f; }
+      .care-card p { margin:6px 0 0 0; font-size:16px; color:#3e5873; }
+
+      .vitals { background:rgba(30,136,229,0.12); border-radius:24px; padding:30px;
+        display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:18px; }
+      .vital-item { text-align:center; }
+      .vital-label { text-transform:uppercase; font-size:13px; color:#1d7ff0; letter-spacing:0.22em; margin-bottom:6px; }
+      .vital-value { font-size:32px; font-weight:700; }
+
+      .right-panel { display:grid; grid-template-rows:repeat(4, min-content); gap:20px; }
+      .care-actions { background:rgba(232,244,255,0.95); border-radius:26px; padding:26px;
+        box-shadow:0 18px 32px rgba(16,61,119,0.16); border:1px solid rgba(37,118,197,0.18);
+        display:flex; flex-direction:column; gap:18px;
+      }
+      .care-actions h3 { margin:0; font-size:22px; letter-spacing:0.14em; text-transform:uppercase; color:#215f9f; }
+      .action-buttons { display:flex; flex-direction:column; gap:16px; }
+
+      .action-button {
+        border:none; border-radius:20px; padding:18px 22px; display:flex; align-items:center; justify-content:space-between; gap:18px;
+        font-size:16px; text-align:left; color:white; cursor:pointer; position:relative; overflow:hidden;
+        box-shadow:0 16px 28px rgba(17,70,129,0.18); transition:transform 0.3s ease; font-family:inherit; appearance:none;
+      }
+      .action-button:hover { transform:translateY(-2px); }
+      .action-button .action-icon { width:52px; height:52px; border-radius:16px; display:grid; place-items:center;
+        font-size:26px; background:rgba(255,255,255,0.18); box-shadow:inset 0 4px 10px rgba(255,255,255,0.4); }
+      .action-button .text { display:flex; flex-direction:column; gap:4px; }
+      .action-button .action-title { font-size:18px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; }
+      .action-button .action-status { font-size:14px; letter-spacing:0.06em; opacity:0.9; }
+
+      .action-button.call { background:linear-gradient(140deg,#1d7ff0,#4fd1ff 70%,#9fe8ff); }
+      .action-button.led  { background:linear-gradient(140deg,#1c3faa,#516bff 70%,#7ea2ff); }
+
+      .led-toggle { display:flex; align-items:center; gap:10px; background:rgba(255,255,255,0.22);
+        padding:6px 12px; border-radius:999px; font-size:13px; letter-spacing:0.14em; text-transform:uppercase; font-weight:600; }
+      .led-toggle .dot { width:10px; height:10px; border-radius:50%; background:#9be7ff; box-shadow:0 0 8px rgba(155,231,255,0.7); }
+
+      .logo-tile { position:relative; border-radius:26px; padding:26px; color:white; overflow:hidden; box-shadow:0 18px 32px rgba(15,61,119,0.16); }
+      .logo-tile .title { margin:12px 0 0 0; font-size:20px; text-transform:uppercase; letter-spacing:0.14em; }
+      .logo-tile .subtitle { margin-top:8px; font-size:15px; letter-spacing:0.07em; opacity:0.92; }
+      .logo-tile .icon { font-size:52px; }
+      .tile-health-system { background:linear-gradient(140deg,#0f3d91,#1f7dd8 70%,#64b5ff); }
+
+      .precaution-notice { grid-column:1 / -1; display:flex; align-items:center; gap:20px; padding:20px 26px; border-radius:22px;
+        background:rgba(234,246,255,0.94); border:1px solid rgba(31,112,193,0.2); box-shadow:0 16px 32px rgba(19,71,128,0.14);
+      }
+      .precaution-icon { width:64px; height:64px; border-radius:18px; background:linear-gradient(140deg,#1d7ff0,#67b8ff);
+        display:grid; place-items:center; color:white; font-size:32px; font-weight:700; letter-spacing:-0.02em; box-shadow:0 12px 22px rgba(25,97,173,0.2);
+      }
+      .precaution-text h3 { margin:0; font-size:24px; letter-spacing:0.16em; text-transform:uppercase; color:#215f9f; }
+      .precaution-text p { margin:6px 0 0 0; color:#3e5873; font-size:16px; }
+
+      footer { grid-column:1 / -1; display:flex; justify-content:space-between; align-items:center; color:#4a6b8f; font-size:15px; letter-spacing:0.08em; text-transform:uppercase; }
+      footer .badge {
+        display:inline-flex; align-items:center; gap:10px; padding:10px 18px; border-radius:999px;
+        background:rgba(30,136,229,0.12); color:#1f70c1; font-weight:600; letter-spacing:0.12em;
+      }
+      footer .badge .dot { width:10px; height:10px; border-radius:50%; background:#2dd4ff; box-shadow:0 0 0 4px rgba(45,212,255,0.35); }
+
+      /* LED scene palette */
+      .scene-bar { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+      .scene-btn {
+        border:none; border-radius:999px; padding:10px 14px; font-weight:700; letter-spacing:0.06em; cursor:pointer;
+        background:rgba(255,255,255,0.85); color:#0a2540; box-shadow:0 6px 14px rgba(16,61,119,0.12);
+      }
+      .scene-btn.active { outline:3px solid rgba(255,255,255,0.7); box-shadow:0 0 0 3px rgba(30,136,229,0.35), 0 6px 14px rgba(16,61,119,0.12); }
+
+      /* Telemed overlay (fake camera call) */
+      .telemed-overlay { position:fixed; inset:0; background:rgba(3,18,33,0.88); display:none; align-items:center; justify-content:center; z-index:9999; }
+      .telemed-inner { width:min(92vw,1200px); aspect-ratio:16/9; background:#000; border-radius:16px; overflow:hidden; position:relative; box-shadow:0 30px 60px rgba(0,0,0,0.45); }
+      .telemed-video { width:100%; height:100%; object-fit:cover; }
+      .telemed-topbar { position:absolute; inset:0 0 auto 0; height:56px; display:flex; align-items:center; justify-content:space-between;
+        padding:0 16px; color:#e6f2ff; background:linear-gradient(180deg, rgba(0,0,0,0.45), transparent); font-weight:600; letter-spacing:0.08em; }
+      .telemed-controls { position:absolute; inset:auto 0 16px 0; display:flex; justify-content:center; gap:14px; }
+      .telemed-button { border:none; border-radius:999px; padding:14px 22px; cursor:pointer; font-size:16px; font-weight:700; }
+      .end-call { background:#ef4444; color:white; }
+      .mute     { background:#ffffff; color:#0a2540; }
+      .support-msg { margin-top:8px; text-align:center; color:#cde7ff; font-size:14px; opacity:0.9; }
+
+      /* Toast */
+      .toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#0a2540; color:#e6f2ff;
+        padding:10px 14px; border-radius:10px; font-size:14px; display:none; z-index:10000; }
+    </style>
+  </head>
+  <body>
+    <div class="display-wrapper">
+      <div class="display-frame" id="frame">
+        <div class="frame-overlay"></div>
+        <header>
+          <div class="brand">
+            <div class="brand-logo" aria-hidden="true"></div>
+            <div class="brand-text">
+              <span>Avalue Healthcare</span>
+              <h1>Patient Connection Suite</h1>
+            </div>
+          </div>
+          <div class="date-time">
+            <div class="clock" id="clock">08:45</div>
+            <div class="date" id="date">Tuesday, April 23</div>
+          </div>
+        </header>
+
+        <section class="patient-card" aria-labelledby="patient-name">
+          <div class="patient-info">
+            <h2>Patient Name</h2>
+            <div class="name" id="patient-name">Lucas Cordova</div>
+            <div class="room-number">Room 402 · 15&quot; Qbic Display</div>
+          </div>
+
+          <div class="care-team">
+            <article class="care-card contact">
+              <div>
+                <h3>Contact Precautions</h3>
+                <p>Gloves and gown required on entry. Follow hand hygiene on exit.</p>
+              </div>
+            </article>
+            <article class="care-card droplet">
+              <div>
+                <h3>Droplet Precautions</h3>
+                <p>Don surgical mask before entry. Maintain 6 ft distance when possible.</p>
+              </div>
+            </article>
+          </div>
+
+          <div class="vitals" aria-label="Recent vitals">
+            <div class="vital-item">
+              <div class="vital-label">Last Pain Score</div>
+              <div class="vital-value">2 / 10</div>
+            </div>
+            <div class="vital-item">
+              <div class="vital-label">Allergies</div>
+              <div class="vital-value">Penicillin</div>
+            </div>
+            <div class="vital-item">
+              <div class="vital-label">Diet</div>
+              <div class="vital-value">Cardiac</div>
+            </div>
+          </div>
+        </section>
+
+        <div class="right-panel">
+          <section class="care-actions" aria-label="Room technology actions">
+            <h3>Care Coordination</h3>
+            <div class="action-buttons">
+              <button id="callDoctorBtn" class="action-button call" type="button" aria-label="Call a doctor using the in-room camera">
+                <div class="action-icon" aria-hidden="true">📹</div>
+                <div class="text">
+                  <div class="action-title">Call Doctor</div>
+                  <div class="action-status">
+                    <span class="call-indicator" aria-hidden="true"></span>
+                    Dr. Patel · Connecting via in-room camera
+                  </div>
+                </div>
+              </button>
+
+              <!-- LED Lighting button + scenes -->
+              <div class="action-button led" id="ledPanel" role="group" aria-label="Adjust Qbic side LED lighting">
+                <div class="action-icon" aria-hidden="true">💡</div>
+                <div class="text">
+                  <div class="action-title">LED Lighting</div>
+                  <div class="action-status" id="ledStatus">Qbic side LEDs · Ocean Calm scene</div>
+                  <div class="scene-bar" aria-label="LED scenes">
+                    <button class="scene-btn" data-scene="ocean_calm" data-rgb="30,140,255">Ocean Calm</button>
+                    <button class="scene-btn" data-scene="on" data-rgb="255,40,40">Red Alert</button>
+                    <button class="scene-btn" data-scene="on" data-rgb="40,200,80">Green Ready</button>
+                    <button class="scene-btn" data-scene="on" data-rgb="255,200,40">Yellow Caution</button>
+                    <button class="scene-btn" data-scene="off" data-rgb="">Off</button>
+                  </div>
+                </div>
+                <div class="led-toggle" id="ledToggle">
+                  <span class="dot" aria-hidden="true"></span>
+                  <span id="ledToggleText">On</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="logo-tile tile-health-system">
+            <div class="icon" aria-hidden="true">🏥</div>
+            <div>
+              <div class="title">Avalue Healthcare</div>
+              <div class="subtitle">Compassionate excellence for every patient</div>
+            </div>
+          </section>
+        </div>
+
+        <div class="precaution-notice">
+          <div class="precaution-icon" aria-hidden="true">!</div>
+          <div class="precaution-text">
+            <h3>Safety First</h3>
+            <p>Verify PPE before entry, sanitize hands and equipment on exit, and record each visit for infection prevention tracking.</p>
+          </div>
+        </div>
+
+        <footer>
+          <div class="badge"><span class="dot"></span> Care Team Rounding in 15 min</div>
+          <div>Environmental Services · UV disinfection complete 09:30</div>
+        </footer>
+      </div>
+    </div>
+
+    <!-- Telemed / Camera Overlay -->
+    <div class="telemed-overlay" id="telemed">
+      <div class="telemed-inner" id="telemedInner">
+        <div class="telemed-topbar">
+          <div>Calling Dr. Patel…</div>
+          <div id="callTimer">00:00</div>
+        </div>
+        <video id="localVideo" class="telemed-video" autoplay playsinline muted></video>
+        <div class="telemed-controls">
+          <button class="telemed-button mute" id="muteBtn" type="button">Mute</button>
+          <button class="telemed-button end-call" id="endCallBtn" type="button">End Call</button>
+        </div>
+      </div>
+      <div class="support-msg" id="supportMsg" hidden>
+        Camera unavailable. Check site permissions (camera &amp; microphone).
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      // ====== CLOCK & SCALING ======
+      const BASE_WIDTH = 1280, BASE_HEIGHT = 720;
+      function updateClock() {
+        const now = new Date();
+        const timeFormatter = new Intl.DateTimeFormat("en-US",{hour:"2-digit",minute:"2-digit"});
+        const dateFormatter = new Intl.DateTimeFormat("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+        document.getElementById("clock").textContent = timeFormatter.format(now);
+        document.getElementById("date").textContent = dateFormatter.format(now);
+      }
+      updateClock(); setInterval(updateClock, 30_000);
+
+      function scaleDisplay() {
+        const frame = document.getElementById("frame");
+        const scale = Math.min(window.innerWidth/BASE_WIDTH, window.innerHeight/BASE_HEIGHT);
+        frame.style.transform = `scale(${scale})`;
+      }
+      scaleDisplay();
+      window.addEventListener("resize", scaleDisplay);
+      window.addEventListener("orientationchange", scaleDisplay);
+
+      // ====== LED API HELPER (as provided) ======
+      function led(type, rgb = []) {
+        const [red, green, blue] = rgb;
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', `http://localhost:8080/v1/led/${type}`, true);
+        xhr.setRequestHeader('content-type', 'application/json; charset=utf-8');
+        xhr.onload = () => {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            showToast(`LED: ${type.toUpperCase()} ${rgb.length ? `(${red},${green},${blue})` : ''}`);
+          } else {
+            showToast(`LED error ${xhr.status}: ${xhr.responseText || 'request failed'}`);
+          }
+        };
+        xhr.onerror = () => showToast('LED request failed (is the service running?)');
+        xhr.send(JSON.stringify({ red, green, blue }));
+      }
+
+      // Convenience wrappers
+      function setSolid([r,g,b]) { led('on', [r,g,b]); }
+      function setOff() { led('off'); }
+      async function setOceanCalm() {
+        // Try scene endpoint first; if your service doesn't implement it, fall back to a solid ocean blue.
+        try {
+          led('ocean_calm'); // scene path, no RGB needed
+        } catch {
+          setSolid([30,140,255]);
+        }
+      }
+
+      // ====== LED UI WIRING ======
+      const ledPanel = document.getElementById('ledPanel');
+      const ledToggle = document.getElementById('ledToggle');
+      const ledToggleText = document.getElementById('ledToggleText');
+      const ledStatus = document.getElementById('ledStatus');
+      const sceneButtons = [...document.querySelectorAll('.scene-btn')];
+
+      let ledOn = true;
+      let currentRGB = [30,140,255];   // default Ocean Calm color
+      let currentLabel = 'Ocean Calm';
+
+      function selectScene(btn) {
+        sceneButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const scene = btn.dataset.scene;
+        const rgbStr = btn.dataset.rgb || '';
+        if (scene === 'off') {
+          setOff();
+          ledOn = false;
+          currentLabel = 'Off';
+          ledToggleText.textContent = 'Off';
+          ledStatus.textContent = 'Qbic side LEDs · Off';
+          return;
+        }
+        // any "on" scene with RGB
+        if (scene === 'ocean_calm') {
+          setOceanCalm();
+          currentRGB = [30,140,255];
+          currentLabel = 'Ocean Calm';
+          ledOn = true;
+          ledToggleText.textContent = 'On';
+          ledStatus.textContent = 'Qbic side LEDs · Ocean Calm scene';
+          return;
+        }
+        if (rgbStr) {
+          currentRGB = rgbStr.split(',').map(n => parseInt(n,10));
+          setSolid(currentRGB);
+          currentLabel = btn.textContent.trim();
+          ledOn = true;
+          ledToggleText.textContent = 'On';
+          ledStatus.textContent = `Qbic side LEDs · ${currentLabel}`;
+        }
+      }
+
+      sceneButtons.forEach(btn => {
+        btn.addEventListener('click', () => selectScene(btn));
+      });
+
+      // Toggle on/off without changing the selected color
+      ledToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (ledOn) {
+          setOff();
+          ledOn = false;
+          ledToggleText.textContent = 'Off';
+          ledStatus.textContent = 'Qbic side LEDs · Off';
+        } else {
+          setSolid(currentRGB);
+          ledOn = true;
+          ledToggleText.textContent = 'On';
+          ledStatus.textContent = `Qbic side LEDs · ${currentLabel}`;
+        }
+      });
+
+      // ====== Telemed "Call Doctor" (fake call using local camera) ======
+      const overlay = document.getElementById("telemed");
+      const videoEl = document.getElementById("localVideo");
+      const callBtn = document.getElementById("callDoctorBtn");
+      const endBtn = document.getElementById("endCallBtn");
+      const muteBtn = document.getElementById("muteBtn");
+      const callTimer = document.getElementById("callTimer");
+      const supportMsg = document.getElementById("supportMsg");
+      const telemedInner = document.getElementById("telemedInner");
+
+      let stream = null, timerInterval = null, startTs = null, muted = true;
+
+      async function startCall() {
+        try {
+          overlay.style.display = "flex";
+          if (telemedInner.requestFullscreen && window.innerWidth > 768) telemedInner.requestFullscreen().catch(()=>{});
+          stream = await navigator.mediaDevices.getUserMedia({ video:true, audio:true });
+          videoEl.srcObject = stream;
+          startTs = Date.now();
+          timerInterval = setInterval(() => {
+            const s = Math.floor((Date.now() - startTs)/1000);
+            const mm = String(Math.floor(s/60)).padStart(2,"0");
+            const ss = String(s%60).padStart(2,"0");
+            callTimer.textContent = `${mm}:${ss}`;
+          }, 1000);
+          setMuted(muted);
+          supportMsg.hidden = true;
+        } catch (e) {
+          supportMsg.hidden = false;
+          supportMsg.textContent = "Camera unavailable. Please allow camera & microphone permissions.";
+          console.error(e);
+        }
+      }
+      function setMuted(m) {
+        muted = m;
+        if (stream) stream.getAudioTracks().forEach(t => t.enabled = !muted);
+        muteBtn.textContent = muted ? "Unmute" : "Mute";
+      }
+      function endCall() {
+        if (timerInterval) clearInterval(timerInterval);
+        callTimer.textContent = "00:00";
+        if (document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+        if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+        videoEl.srcObject = null;
+        overlay.style.display = "none";
+      }
+      callBtn.addEventListener("click", startCall);
+      endBtn.addEventListener("click", endCall);
+      muteBtn.addEventListener("click", () => setMuted(!muted));
+      window.addEventListener("keydown", (e) => { if (e.key === "Escape" && overlay.style.display === "flex") endCall(); });
+
+      // ====== Toast helper ======
+      const toast = document.getElementById('toast');
+      let toastTimer = null;
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.style.display = 'block';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.style.display = 'none', 2500);
+      }
+
+      // Initial LED scene selection
+      (function initLED() {
+        const defaultBtn = document.querySelector('.scene-btn[data-scene="ocean_calm"]');
+        if (defaultBtn) selectScene(defaultBtn);
+      })();
+    </script>
+  </body>
+</html>
