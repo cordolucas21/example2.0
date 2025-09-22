@@ -12,32 +12,37 @@
         padding:0;
         min-height:100vh;
         width:100%;
+        display:flex;
         background:linear-gradient(135deg,#b9dcff,#e7f1ff 58%,#f5f9ff);
-        overflow:auto;
+        overflow:hidden;
       }
       .display-wrapper {
         position:relative;
+        flex:1 1 auto;
         width:100%;
-        min-height:100vh;
-        padding:clamp(12px,3vw,48px);
+        height:100vh;
+        padding:clamp(16px,2.6vw,44px);
         box-sizing:border-box;
         display:flex;
         flex-direction:column;
+        overflow:hidden;
       }
       .display-frame {
         flex:1 1 auto;
         width:100%;
+        height:100%;
         background:rgba(255,255,255,0.9);
         border-radius:32px;
         box-shadow:0 26px 52px rgba(11,49,93,0.18);
-        padding:42px 58px;
+        padding:clamp(28px,3.5vw,52px) clamp(32px,4.2vw,60px);
         box-sizing:border-box;
         display:grid;
-        grid-template-columns:2fr 1fr;
-        grid-template-rows:auto 1fr auto;
+        grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);
+        grid-template-rows:auto minmax(0,1fr) auto;
         gap:24px;
         position:relative;
         overflow:hidden;
+        min-height:0;
       }
       .frame-overlay { position:absolute; inset:0; pointer-events:none;
         background: radial-gradient(circle at top right, rgba(27,134,255,0.28), transparent 55%),
@@ -60,16 +65,17 @@
 
       .patient-card {
         grid-row:2 / 4; background:linear-gradient(145deg, rgba(233,246,255,0.98), rgba(214,237,255,0.92));
-        border-radius:28px; padding:38px; box-shadow:0 22px 42px rgba(16,52,99,0.18);
-        display:flex; flex-direction:column; gap:32px; position:relative; overflow:hidden;
+        border-radius:28px; padding:30px; box-shadow:0 22px 42px rgba(16,52,99,0.18);
+        display:flex; flex-direction:column; gap:26px; position:relative; overflow:hidden;
+        min-height:0;
       }
       .patient-card::after { content:""; position:absolute; inset:0;
         background:radial-gradient(circle at bottom right, rgba(59,130,246,0.18), transparent 58%);
         pointer-events:none;
       }
       .patient-info h2 { margin:0; font-size:20px; text-transform:uppercase; letter-spacing:0.22em; color:#287ac7; }
-      .patient-info .name { font-size:56px; margin:10px 0 0 0; letter-spacing:0.02em; }
-      .room-number { font-size:26px; font-weight:600; color:#1f70c1; }
+      .patient-info .name { font-size:48px; margin:10px 0 0 0; letter-spacing:0.02em; }
+      .room-number { font-size:22px; font-weight:600; color:#1f70c1; }
 
       .care-team { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:24px; }
       .care-card { padding:22px 26px; border-radius:20px; background:rgba(255,255,255,0.85);
@@ -91,19 +97,81 @@
       .care-card h3 { margin:0; font-size:24px; letter-spacing:0.16em; text-transform:uppercase; color:#215f9f; }
       .care-card p { margin:6px 0 0 0; font-size:16px; color:#3e5873; }
 
-      .vitals { background:rgba(30,136,229,0.12); border-radius:24px; padding:30px;
-        display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:18px; }
+      .vitals { background:rgba(30,136,229,0.12); border-radius:24px; padding:24px;
+        display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:16px; }
       .vital-item { text-align:center; }
       .vital-label { text-transform:uppercase; font-size:13px; color:#1d7ff0; letter-spacing:0.22em; margin-bottom:6px; }
-      .vital-value { font-size:32px; font-weight:700; }
+      .vital-value { font-size:30px; font-weight:700; }
 
-      .right-panel { display:grid; grid-template-rows:repeat(4, min-content); gap:20px; }
+      .care-highlights { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:16px; }
+      .highlight-card { background:rgba(255,255,255,0.82); border-radius:18px; padding:16px 18px; border:1px solid rgba(37,118,197,0.12);
+        box-shadow:0 14px 24px rgba(16,52,99,0.12); display:flex; flex-direction:column; gap:8px; }
+      .highlight-title { font-size:16px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:#215f9f; }
+      .highlight-detail { font-size:15px; color:#0f355d; }
+      .highlight-tag { font-size:12px; letter-spacing:0.14em; text-transform:uppercase; background:rgba(31,112,193,0.16);
+        color:#1f70c1; border-radius:999px; padding:6px 12px; align-self:flex-start; }
+
+      .right-panel { display:flex; flex-direction:column; gap:20px; min-height:0; height:100%; overflow:hidden; }
+      .right-panel > * { flex:0 0 auto; min-height:0; }
       .care-actions { background:rgba(232,244,255,0.95); border-radius:26px; padding:26px;
         box-shadow:0 18px 32px rgba(16,61,119,0.16); border:1px solid rgba(37,118,197,0.18);
         display:flex; flex-direction:column; gap:18px;
       }
       .care-actions h3 { margin:0; font-size:22px; letter-spacing:0.14em; text-transform:uppercase; color:#215f9f; }
       .action-buttons { display:flex; flex-direction:column; gap:16px; }
+
+      .comfort-card,
+      .schedule-card,
+      .notice-board {
+        background:rgba(232,244,255,0.95);
+        border-radius:26px;
+        padding:24px 26px;
+        box-shadow:0 18px 32px rgba(16,61,119,0.16);
+        border:1px solid rgba(37,118,197,0.18);
+        display:flex;
+        flex-direction:column;
+        gap:18px;
+      }
+      .comfort-card h3,
+      .schedule-card h3,
+      .notice-board h3 {
+        margin:0;
+        font-size:20px;
+        letter-spacing:0.14em;
+        text-transform:uppercase;
+        color:#215f9f;
+      }
+      .comfort-card { gap:16px; }
+      .comfort-header { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+      .comfort-updated { font-size:12px; letter-spacing:0.12em; color:#4a6b8f; text-transform:uppercase; }
+      .comfort-grid { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:16px; }
+      .comfort-item { padding:18px; border-radius:20px; background:rgba(255,255,255,0.78); box-shadow:0 12px 22px rgba(23,78,138,0.12); border:1px solid rgba(37,118,197,0.12); display:flex; flex-direction:column; gap:6px; }
+      .comfort-value { font-size:28px; font-weight:700; color:#0f355d; }
+      .comfort-value span { font-size:16px; margin-left:2px; }
+      .comfort-label { font-size:13px; letter-spacing:0.18em; text-transform:uppercase; color:#1d7ff0; }
+      .comfort-meta { font-size:13px; color:#3e5873; }
+
+      .schedule-card { flex:1 1 0; }
+      .schedule-list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:14px; overflow:auto; }
+      .schedule-item { display:flex; gap:16px; padding:16px 18px; border-radius:18px; background:rgba(255,255,255,0.82); border:1px solid rgba(37,118,197,0.14); box-shadow:0 12px 22px rgba(23,78,138,0.12); }
+      .schedule-time { font-size:18px; font-weight:700; color:#1f70c1; min-width:70px; letter-spacing:0.08em; }
+      .schedule-details { display:flex; flex-direction:column; gap:4px; }
+      .schedule-title { font-size:16px; font-weight:600; color:#0f355d; }
+      .schedule-note { font-size:14px; color:#3e5873; }
+
+      .notice-board { flex:1 1 0; }
+      .notice-items { display:flex; flex-direction:column; gap:14px; overflow:auto; }
+      .notice-card { padding:18px 20px; border-radius:18px; background:rgba(255,255,255,0.82); border:1px solid rgba(37,118,197,0.14); box-shadow:0 12px 22px rgba(23,78,138,0.12); display:flex; flex-direction:column; gap:6px; }
+      .notice-title { font-size:16px; font-weight:600; color:#0f355d; }
+      .notice-meta { font-size:12px; letter-spacing:0.12em; text-transform:uppercase; color:#1d7ff0; }
+      .notice-text { font-size:14px; color:#3e5873; }
+
+      .right-panel > .schedule-card,
+      .right-panel > .notice-board { flex:1 1 0; }
+      .schedule-list::-webkit-scrollbar,
+      .notice-items::-webkit-scrollbar { width:8px; }
+      .schedule-list::-webkit-scrollbar-thumb,
+      .notice-items::-webkit-scrollbar-thumb { background:rgba(31,112,193,0.35); border-radius:999px; }
 
       .action-button {
         border:none; border-radius:20px; padding:18px 22px; display:flex; align-items:center; justify-content:space-between; gap:18px;
@@ -155,21 +223,6 @@
         box-shadow:inset 0 4px 8px rgba(255,255,255,0.35), 0 8px 16px rgba(11,49,93,0.24);
         position:relative;
       }
-      .led-color-button.no-light .led-color-swatch {
-        background:rgba(255,255,255,0.14);
-      }
-      .led-color-button.no-light .led-color-swatch::after {
-        content:"";
-        position:absolute;
-        top:6px;
-        bottom:6px;
-        left:50%;
-        width:3px;
-        background:rgba(10,37,64,0.75);
-        transform:translateX(-50%) rotate(45deg);
-        border-radius:999px;
-        opacity:0.85;
-      }
       .led-color-button:hover:not(:disabled) { transform:translateY(-1px); }
       .led-color-button:focus-visible {
         outline:3px solid rgba(148,197,255,0.95);
@@ -204,22 +257,6 @@
         position:relative;
         transition:background 0.2s ease, box-shadow 0.2s ease;
       }
-      .color-preview.is-off {
-        background:rgba(255,255,255,0.18);
-        box-shadow:inset 0 3px 6px rgba(255,255,255,0.25), 0 8px 18px rgba(11,49,93,0.18);
-      }
-      .color-preview.is-off::after {
-        content:"";
-        position:absolute;
-        width:4px;
-        height:82%;
-        top:50%;
-        left:50%;
-        background:rgba(10,37,64,0.7);
-        transform:translate(-50%, -50%) rotate(45deg);
-        border-radius:999px;
-        opacity:0.85;
-      }
       .led-applied { font-size:12px; letter-spacing:0.12em; text-transform:uppercase; opacity:0.85; text-align:right; }
 
       @media (max-width: 900px) {
@@ -227,6 +264,8 @@
         .led-controls { align-items:flex-start; }
         .led-color-buttons { grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); }
         .led-applied { text-align:left; }
+        .care-highlights { grid-template-columns:1fr; }
+        .comfort-grid { grid-template-columns:1fr; }
       }
 
       .logo-tile { position:relative; border-radius:26px; padding:26px; color:white; overflow:hidden; box-shadow:0 18px 32px rgba(15,61,119,0.16); }
@@ -322,6 +361,29 @@
               <div class="vital-value">Cardiac</div>
             </div>
           </div>
+
+          <div class="care-highlights" aria-label="Care plan highlights">
+            <article class="highlight-card">
+              <div class="highlight-title">Mobility Plan</div>
+              <div class="highlight-detail">Assist ×2 with gait belt and rolling walker.</div>
+              <div class="highlight-tag">Fall risk</div>
+            </article>
+            <article class="highlight-card">
+              <div class="highlight-title">Respiratory Support</div>
+              <div class="highlight-detail">Incentive spirometer 10 breaths/hr while awake.</div>
+              <div class="highlight-tag">Pulmonary</div>
+            </article>
+            <article class="highlight-card">
+              <div class="highlight-title">Pain Goal</div>
+              <div class="highlight-detail">Maintain pain ≤ 3 with scheduled acetaminophen.</div>
+              <div class="highlight-tag">Comfort</div>
+            </article>
+            <article class="highlight-card">
+              <div class="highlight-title">Discharge Prep</div>
+              <div class="highlight-detail">Teach heart-healthy meal planning with family at 17:00.</div>
+              <div class="highlight-tag">Education</div>
+            </article>
+          </div>
         </section>
 
         <div class="right-panel">
@@ -344,39 +406,118 @@
                 <div class="action-icon" aria-hidden="true">💡</div>
                 <div class="text">
                   <div class="action-title">LED Lighting</div>
-                  <div class="action-status" id="ledStatus">Select a color preset</div>
+                  <div class="action-status" id="ledStatus">Choose a lighting color</div>
                   <div class="led-color-buttons" role="group" aria-label="Select a color preset for the Qbic side LEDs">
-                    <button type="button" class="led-color-button" data-color-name="Green" data-red="0" data-green="200" data-blue="90" aria-pressed="false">
-                      <span class="led-color-swatch" style="background:rgb(0, 200, 90);" aria-hidden="true"></span>
+                    <button type="button" class="led-color-button" data-color-name="Green" data-red="0" data-green="255" data-blue="0" aria-pressed="false">
+                      <span class="led-color-swatch" style="background:rgb(0, 255, 0);" aria-hidden="true"></span>
                       <span class="label">Green</span>
                     </button>
-                    <button type="button" class="led-color-button" data-color-name="Yellow" data-red="255" data-green="204" data-blue="0" aria-pressed="false">
-                      <span class="led-color-swatch" style="background:rgb(255, 204, 0);" aria-hidden="true"></span>
-                      <span class="label">Yellow</span>
-                    </button>
-                    <button type="button" class="led-color-button" data-color-name="Red" data-red="230" data-green="70" data-blue="70" aria-pressed="false">
-                      <span class="led-color-swatch" style="background:rgb(230, 70, 70);" aria-hidden="true"></span>
+                    <button type="button" class="led-color-button" data-color-name="Red" data-red="255" data-green="0" data-blue="0" aria-pressed="false">
+                      <span class="led-color-swatch" style="background:rgb(255, 0, 0);" aria-hidden="true"></span>
                       <span class="label">Red</span>
                     </button>
-                    <button type="button" class="led-color-button" data-color-name="Blue" data-red="30" data-green="140" data-blue="255" data-default="true" aria-pressed="false">
-                      <span class="led-color-swatch" style="background:rgb(30, 140, 255);" aria-hidden="true"></span>
+                    <button type="button" class="led-color-button" data-color-name="Blue" data-red="0" data-green="0" data-blue="255" data-default="true" aria-pressed="false">
+                      <span class="led-color-swatch" style="background:rgb(0, 0, 255);" aria-hidden="true"></span>
                       <span class="label">Blue</span>
-                    </button>
-                    <button type="button" class="led-color-button" data-color-name="White" data-red="255" data-green="255" data-blue="255" aria-pressed="false">
-                      <span class="led-color-swatch" style="background:linear-gradient(135deg,#ffffff,#f0f4ff);" aria-hidden="true"></span>
-                      <span class="label">White</span>
-                    </button>
-                    <button type="button" class="led-color-button no-light" data-color-name="No Lights" data-red="0" data-green="0" data-blue="0" aria-pressed="false">
-                      <span class="led-color-swatch" aria-hidden="true"></span>
-                      <span class="label">No Lights</span>
                     </button>
                   </div>
                 </div>
                 <div class="led-controls">
                   <div class="color-preview" id="ledPreview" role="img" aria-label="Selected LED color preview"></div>
-                  <div class="led-applied" id="ledApplied" aria-live="polite">Last synced · Not yet sent</div>
+                  <div class="led-applied" id="ledApplied" aria-live="polite">Last synced · Waiting for selection</div>
                 </div>
               </div>
+            </div>
+          </section>
+
+          <section class="comfort-card" aria-label="Room comfort overview">
+            <div class="comfort-header">
+              <h3>Room Comfort</h3>
+              <span class="comfort-updated">Updated 5 minutes ago</span>
+            </div>
+            <div class="comfort-grid">
+              <div class="comfort-item">
+                <div class="comfort-label">Temperature</div>
+                <div class="comfort-value">72<span>°F</span></div>
+                <div class="comfort-meta">Set point 70° · Auto climate</div>
+              </div>
+              <div class="comfort-item">
+                <div class="comfort-label">Humidity</div>
+                <div class="comfort-value">42<span>%</span></div>
+                <div class="comfort-meta">Optimal for respiratory therapy</div>
+              </div>
+              <div class="comfort-item">
+                <div class="comfort-label">Lighting</div>
+                <div class="comfort-value">40<span>%</span></div>
+                <div class="comfort-meta">Circadian mode · Warm evening</div>
+              </div>
+              <div class="comfort-item">
+                <div class="comfort-label">Shades</div>
+                <div class="comfort-value">Open</div>
+                <div class="comfort-meta">North window · Diffused daylight</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="schedule-card" aria-label="Today's care schedule">
+            <h3>Today's Schedule</h3>
+            <div class="schedule-list" role="list">
+              <div class="schedule-item" role="listitem">
+                <div class="schedule-time">07:30</div>
+                <div class="schedule-details">
+                  <div class="schedule-title">Vitals &amp; Labs</div>
+                  <div class="schedule-note">RN Chen will collect morning vitals and draw routine labs.</div>
+                </div>
+              </div>
+              <div class="schedule-item" role="listitem">
+                <div class="schedule-time">09:15</div>
+                <div class="schedule-details">
+                  <div class="schedule-title">Cardiology Rounds</div>
+                  <div class="schedule-note">Dr. Patel will review overnight telemetry trends and adjust meds.</div>
+                </div>
+              </div>
+              <div class="schedule-item" role="listitem">
+                <div class="schedule-time">12:00</div>
+                <div class="schedule-details">
+                  <div class="schedule-title">Nutrition Consult</div>
+                  <div class="schedule-note">Discuss cardiac diet updates and hydration goals.</div>
+                </div>
+              </div>
+              <div class="schedule-item" role="listitem">
+                <div class="schedule-time">14:30</div>
+                <div class="schedule-details">
+                  <div class="schedule-title">Physical Therapy</div>
+                  <div class="schedule-note">Mobility exercises · Assisted hallway walk and stair practice.</div>
+                </div>
+              </div>
+              <div class="schedule-item" role="listitem">
+                <div class="schedule-time">18:00</div>
+                <div class="schedule-details">
+                  <div class="schedule-title">Family Visit</div>
+                  <div class="schedule-note">Cordova family arriving · Please ensure telehealth tablet available.</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="notice-board" aria-label="Care team messages">
+            <h3>Care Messages</h3>
+            <div class="notice-items" role="list">
+              <article class="notice-card" role="listitem">
+                <div class="notice-meta">overnight nurse report</div>
+                <div class="notice-title">Restful evening</div>
+                <div class="notice-text">Patient slept well with no shortness of breath. Continue incentive spirometry hourly while awake.</div>
+              </article>
+              <article class="notice-card" role="listitem">
+                <div class="notice-meta">medication reminder</div>
+                <div class="notice-title">Next dose 08:00</div>
+                <div class="notice-text">Metoprolol 25 mg scheduled · Verify heart rate &gt; 60 bpm before administration.</div>
+              </article>
+              <article class="notice-card" role="listitem">
+                <div class="notice-meta">patient preference</div>
+                <div class="notice-title">Quiet hours honored</div>
+                <div class="notice-text">Dim hallway lights after 21:00 and minimize overnight interruptions when clinically appropriate.</div>
+              </article>
             </div>
           </section>
 
@@ -462,22 +603,18 @@
         const green = clampChannel(button.dataset.green);
         const blue = clampChannel(button.dataset.blue);
         const label = (button.dataset.colorName || button.textContent || "").trim() || "Preset";
-        const isOff = red === 0 && green === 0 && blue === 0;
-        return { red, green, blue, label, isOff };
+        return { red, green, blue, label };
       }
 
       function formatStatus(prefix, state) {
-        if (!state) return "Select a color preset";
-        return state.isOff
-          ? `${prefix} · No Lights`
-          : `${prefix} · ${state.label} (RGB(${state.red}, ${state.green}, ${state.blue}))`;
+        if (!state) return "Choose a lighting color";
+        return `${prefix} · ${state.label} (RGB(${state.red}, ${state.green}, ${state.blue}))`;
       }
 
       function applyColorStateToPreview(state, prefix = "Selected") {
         if (!ledControlsReady) return;
         if (!state) {
-          ledStatus.textContent = "Select a color preset";
-          ledPreview.classList.remove("is-off");
+          ledStatus.textContent = "Choose a lighting color";
           ledPreview.style.background = "";
           ledPreview.setAttribute("aria-label", "Selected LED color preview");
           ledPreview.removeAttribute("title");
@@ -486,21 +623,13 @@
 
         ledStatus.textContent = formatStatus(prefix, state);
         const previewLabelPrefix = prefix || "Selected";
-        if (state.isOff) {
-          ledPreview.classList.add("is-off");
-          ledPreview.style.background = "";
-          ledPreview.setAttribute("aria-label", `${previewLabelPrefix} LED color preview: No Lights`);
-          ledPreview.setAttribute("title", "No Lights");
-        } else {
-          ledPreview.classList.remove("is-off");
-          const previewColor = `rgb(${state.red}, ${state.green}, ${state.blue})`;
-          ledPreview.style.background = previewColor;
-          ledPreview.setAttribute(
-            "aria-label",
-            `${previewLabelPrefix} LED color preview: ${state.label} ${previewColor}`
-          );
-          ledPreview.setAttribute("title", `${state.label} ${previewColor}`);
-        }
+        const previewColor = `rgb(${state.red}, ${state.green}, ${state.blue})`;
+        ledPreview.style.background = previewColor;
+        ledPreview.setAttribute(
+          "aria-label",
+          `${previewLabelPrefix} LED color preview: ${state.label} ${previewColor}`
+        );
+        ledPreview.setAttribute("title", `${state.label} ${previewColor}`);
       }
 
       function highlightButton(button) {
@@ -524,18 +653,15 @@
       function updateAppliedStatus() {
         if (!ledControlsReady) return;
         if (!lastSyncedColor) {
-          ledApplied.textContent = "Last synced · Not yet sent";
+          ledApplied.textContent = "Last synced · Waiting for selection";
           return;
         }
-        ledApplied.textContent = lastSyncedColor.isOff
-          ? "Last synced · No Lights"
-          : `Last synced · ${lastSyncedColor.label} (RGB(${lastSyncedColor.red}, ${lastSyncedColor.green}, ${lastSyncedColor.blue}))`;
+        ledApplied.textContent = `Last synced · ${lastSyncedColor.label} (RGB(${lastSyncedColor.red}, ${lastSyncedColor.green}, ${lastSyncedColor.blue}))`;
       }
 
       async function sendLedColor(red, green, blue, state) {
         if (!ledControlsReady) return false;
         const payload = { red: String(red), green: String(green), blue: String(blue) };
-        const isOff = state?.isOff ?? (red === 0 && green === 0 && blue === 0);
         try {
           const response = await fetch(LED_API_ENDPOINT, {
             method: "POST",
@@ -548,11 +674,9 @@
           }
           const rgbText = `RGB(${red}, ${green}, ${blue})`;
           const label = state?.label;
-          const successMessage = isOff
-            ? "Side LEDs turned off"
-            : label
-              ? `Side LEDs set to ${label} (${rgbText})`
-              : `Side LEDs set to ${rgbText}`;
+          const successMessage = label
+            ? `Side LEDs set to ${label} (${rgbText})`
+            : `Side LEDs set to ${rgbText}`;
           showToast(successMessage);
           return true;
         } catch (error) {
