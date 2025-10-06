@@ -9,23 +9,25 @@
       html, body { height:100%; }
       body {
         margin:0;
-        padding:0;
+        padding:clamp(16px,4vw,48px);
         min-height:100vh;
         width:100%;
         display:flex;
+        justify-content:center;
+        align-items:center;
         background:linear-gradient(135deg,#b9dcff,#e7f1ff 58%,#f5f9ff);
         overflow:hidden;
+        box-sizing:border-box;
       }
       .display-wrapper {
         position:relative;
-        flex:1 1 auto;
-        width:100%;
-        height:100vh;
-        padding:clamp(16px,2.6vw,44px);
-        box-sizing:border-box;
+        width:1280px;
+        height:720px;
         display:flex;
         flex-direction:column;
         overflow:hidden;
+        transform-origin:center center;
+        transition:transform 0.3s ease;
       }
       .display-frame {
         flex:1 1 auto;
@@ -583,6 +585,29 @@
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <script>
+      // ====== Responsive scaling for the display frame ======
+      const BASE_WIDTH = 1280;
+      const BASE_HEIGHT = 720;
+      const displayWrapper = document.querySelector(".display-wrapper");
+
+      function scaleDisplay() {
+        if (!displayWrapper) return;
+
+        const availableWidth = window.innerWidth;
+        const availableHeight = window.innerHeight;
+        const scale = Math.min(
+          availableWidth / BASE_WIDTH,
+          availableHeight / BASE_HEIGHT
+        );
+
+        const safeScale = Number.isFinite(scale) && scale > 0 ? scale : 1;
+        displayWrapper.style.transform = `scale(${safeScale})`;
+      }
+
+      window.addEventListener("resize", scaleDisplay);
+      window.addEventListener("orientationchange", scaleDisplay);
+      scaleDisplay();
+
       // ====== CLOCK ======
       function updateClock() {
         const now = new Date();
